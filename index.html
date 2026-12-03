@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gridpilot — al je merken, één brein</title>
+<meta name="description" content="Gridpilot is een slim energiebeheersysteem voor woningen en kleine bedrijven in Vlaanderen. De Gridpilot-controller stuurt je thuisbatterij, laadpaal en zonnepanelen op de prijzen per kwartier. Een merk van VB-TEC BV.">
+<link rel="icon" href="img/gridpilot-app-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE  rustig in controle, technisch eerlijk: echte cijfers, echte schermen, Vlaams en kort.
+   IDEA   de site gedraagt zich als het Gridpilot-dashboard: één hub, vijf toestellen, stromen die bewegen.
+   PICTURE een live energiestroom rond de G-hub in de hero, daarna de echte schermen van het dashboard.
+   COLOUR Grid Ink-banden en Paper, Pilot Teal voor acties, Solar Amber enkel voor de hub; flow-kleuren per toestel.
+   TYPE   Space Grotesk 600 titels, Inter tekst, JetBrains Mono voor elk getal met eenheid. LAYOUT banden over de volle breedte, inhoud tot 1200px. */
+:root{color-scheme:light dark;
+ --ink:#0C1F24;--teal:light-dark(#0B7A68,#34D6A9);--teal-d:light-dark(#075A4D,#2BB892);--solar:#FFB81C;
+ --mint:light-dark(#D7F5EA,#123A33);--bg:light-dark(#F5F6F1,#0A1A1E);--raised:light-dark(#FFFFFF,#13292F);--sunk:light-dark(#E9EDE8,#061215);
+ --line:light-dark(#D9E0DC,#24404A);--text:light-dark(#0C1F24,#F5F6F1);--muted:light-dark(#56686B,#9DB0B2);--on-teal:light-dark(#FFFFFF,#0C1F24);
+ --f-sol:light-dark(#B57A00,#FFC23D);--f-bat:light-dark(#0E8A6A,#34D6A9);--f-grid:light-dark(#4A6FA5,#7FA3D9);--f-ev:light-dark(#8E5BD0,#B593F0);--f-home:light-dark(#6B7C80,#9DB0B2);
+ --night:#0A1A1E;--paper:#F5F6F1;--bright:#34D6A9;
+ --fd:"Space Grotesk",system-ui,sans-serif;--fs:Inter,system-ui,sans-serif;--fm:"JetBrains Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--fs);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--teal)}img{max-width:100%;display:block}
+.wrap{max-width:1200px;margin:0 auto}
+.band{padding:clamp(48px,7vw,104px) max(5vw,16px)}
+.dark{background:var(--night);color:var(--paper)}.dark .muted{color:#9DB0B2}.dark a{color:var(--bright)}
+.raisedband{background:var(--raised)}
+h1,h2,h3{font-family:var(--fd);font-weight:600;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(38px,5.4vw,60px);line-height:1.03}
+h2{font-size:clamp(30px,3.6vw,44px);line-height:1.06;max-width:22ch}
+h3{font-size:20px;line-height:1.25;letter-spacing:-.01em}
+p{margin:0}.muted{color:var(--muted)}.lead{font-size:18px;line-height:1.6;max-width:60ch}
+.num{font-family:var(--fm);font-weight:500;white-space:nowrap}
+.head{display:grid;gap:14px;margin-bottom:clamp(28px,4vw,48px)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.card{background:var(--raised);border:1px solid var(--line);border-radius:16px;padding:24px;display:grid;gap:8px;align-content:start}
+.dark .card{background:#13292F;border-color:#24404A}
+.ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--mint);color:var(--teal);margin-bottom:6px}
+.ic svg{width:22px;height:22px}
+.dark .ic{background:#123A33;color:var(--bright)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:8px;font:600 15px/1 var(--fs);text-decoration:none;border:1px solid transparent}
+.btn.p{background:var(--teal);color:var(--on-teal)}.btn.p:hover{background:var(--teal-d)}
+.dark .btn.p{background:var(--bright);color:var(--ink)}
+.btn.s{border-color:currentColor;color:inherit}
+.btn:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.dark .btn:focus-visible{outline-color:var(--bright)}
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--night) 92%,transparent);backdrop-filter:blur(10px);color:var(--paper);border-bottom:1px solid #1d3740}
+.nav .wrap{display:flex;align-items:center;gap:24px;min-height:64px;padding:0 max(5vw,16px);max-width:none}
+.nav img{height:30px;width:auto}
+.nav ul{display:flex;gap:4px;list-style:none;margin:0 0 0 auto;padding:0;overflow-x:auto}
+.nav ul a{color:#C9D5D6;text-decoration:none;font-size:14px;font-weight:500;padding:10px 10px;border-radius:8px;white-space:nowrap}
+.nav ul a:hover{color:#fff;background:#13292F}
+.nav .btn{min-height:40px;padding:0 16px;font-size:14px}
+@media(max-width:960px){.nav ul{display:none}.nav .btn{margin-left:auto}}
+/* hero */
+.hero{position:relative;overflow:hidden;padding-top:clamp(40px,6vw,88px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero .tag{color:var(--bright);font-weight:500}
+.hero .lead{color:#C9D5D6;margin:20px 0 32px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.flow{position:relative;aspect-ratio:600/470;width:100%}
+.flow svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ln{fill:none;stroke-width:3;stroke-linecap:round}
+.mv{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:2 14;animation:run 1.4s linear infinite}
+.mv.rev{animation-direction:reverse}
+@keyframes run{to{stroke-dashoffset:-32}}
+@media(prefers-reduced-motion:reduce){.mv{animation:none}html{scroll-behavior:auto}}
+.nd{fill:#13292F;stroke-width:2.5}
+.lb{font:500 14px var(--fs);fill:#9DB0B2}.vl{font:500 19px var(--fm);fill:#F5F6F1}
+.note{font-size:13px;color:#9DB0B2;margin-top:10px;text-align:right}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.note{text-align:left}}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.stat{background:var(--raised);padding:22px}
+.stat .num{font-size:clamp(28px,3vw,36px);line-height:1.1;display:block;margin-bottom:6px}
+.stat p{font-size:14px;color:var(--muted)}
+/* screenshots */
+.shot{border-radius:16px;border:1px solid var(--line);overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(12,31,36,.06),0 12px 32px rgba(12,31,36,.08)}
+.dark .shot{border-color:#24404A;box-shadow:none}
+.split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.split.rev{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+.split.rev>:first-child{order:2}
+@media(max-width:860px){.split,.split.rev{grid-template-columns:minmax(0,1fr)}.split.rev>:first-child{order:0}}
+.list{display:grid;gap:18px;margin:24px 0 0;padding:0;list-style:none}
+.list li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:start}
+.list .ic{margin:0}
+.list b{display:block;font-weight:600}
+.list span{color:var(--muted);font-size:15px}
+.dark .list span{color:#9DB0B2}
+/* devices */
+.devs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.dev{border-radius:16px;padding:18px 16px;display:grid;gap:10px;justify-items:start;background:var(--raised);border:1px solid var(--line);font-weight:600}
+.dev svg{width:28px;height:28px}
+@media(max-width:700px){.devs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* timeline */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;counter-reset:s}
+.step{position:relative;padding:22px 22px 22px 22px;border-top:3px solid var(--teal);background:var(--raised);border-radius:0 0 16px 16px}
+.step small{display:block;font-family:var(--fm);font-size:13px;color:var(--teal);margin-bottom:6px}
+.step p{color:var(--muted);font-size:15px;margin-top:6px}
+/* result */
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.res .card .big{font-size:clamp(44px,6vw,68px);line-height:1;color:var(--bright)}
+.fine{font-size:13px;color:#9DB0B2;margin-top:18px;max-width:80ch}
+/* modes */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.tabs button{font:600 15px var(--fs);min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--raised);color:var(--text);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.tabs button svg{width:18px;height:18px}
+.tabs button[aria-selected=true]{background:var(--teal);border-color:var(--teal);color:var(--on-teal)}
+.panel[hidden]{display:none}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.mode{background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:18px}
+.mode b{display:flex;gap:10px;align-items:baseline;font-family:var(--fd);font-weight:600;font-size:17px;margin-bottom:4px}
+.mode b .num{color:var(--teal);font-size:14px}
+.mode p{color:var(--muted);font-size:15px}
+.pnote{margin-top:16px;padding:16px 18px;border-radius:12px;background:var(--mint);font-size:15px}
+.pgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+/* brands */
+.brands{display:grid;gap:0;border-top:1px solid var(--line)}
+.brow{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1px solid var(--line);align-items:start}
+.brow h3{display:flex;gap:10px;align-items:center;font-size:17px}
+.brow h3 svg{width:22px;height:22px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{padding:6px 12px;border-radius:999px;background:var(--raised);border:1px solid var(--line);font-size:14px;white-space:nowrap}
+@media(max-width:640px){.brow{grid-template-columns:minmax(0,1fr)}}
+/* spec table */
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:14px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{width:200px;font-weight:600}
+td{color:var(--muted)}
+/* video */
+.vid{border-radius:16px;overflow:hidden;background:#000;aspect-ratio:16/9;border:1px solid #24404A}
+.vid video{width:100%;height:100%;display:block}
+/* start */
+.start{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.start .card{padding:20px}
+.start .num{color:var(--teal);font-size:14px}
+/* contact + footer */
+.contact{position:relative;overflow:hidden}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:center}
+.links{display:grid;gap:10px}
+.links a{display:flex;align-items:center;gap:14px;padding:16px 18px;border:1px solid #24404A;border-radius:12px;background:#13292F;text-decoration:none;color:var(--paper);font-weight:500}
+.links a svg{width:22px;height:22px;color:var(--bright);flex:none}
+.links a span{color:#9DB0B2;font-size:14px;font-weight:400;margin-left:auto;white-space:nowrap}
+@media(max-width:860px){.contact .wrap{grid-template-columns:minmax(0,1fr)}}
+.pat{position:absolute;inset:0;pointer-events:none;opacity:.55}
+.pat svg{width:100%;height:100%}
+.hero .wrap,.contact .wrap{position:relative}
+footer{background:#061215;color:#9DB0B2;font-size:14px;padding:28px max(5vw,16px)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;justify-content:space-between}
+footer img{height:26px;width:auto}
+.grid.three{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.measured{margin:28px 0;padding:28px;border:1.5px dashed #34D6A9;border-radius:16px;background:#0C1F24}
+.mlabel{font-size:14px;color:#9DB0B2;margin-bottom:6px}
+.mtext{font-family:var(--fd);font-weight:600;font-size:clamp(22px,2.6vw,30px);line-height:1.25;letter-spacing:-.01em}
+.mfine{font-size:14px;color:#9DB0B2;margin-top:8px}
+.fill{font-family:var(--fm);font-weight:500;color:var(--bright);background:#123A33;border-radius:6px;padding:0 8px;white-space:nowrap}
+.split2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:32px}
+.dots{margin:12px 0 0;padding:0 0 0 20px;display:grid;gap:8px;color:var(--muted);font-size:15px}
+.dark .dots{color:#9DB0B2}.dots b{color:var(--text)}.dark .dots b{color:var(--paper)}
+.dots li::marker{color:var(--teal)}
+#leveranciers table th{width:auto;color:var(--muted);font-size:13px;font-weight:500}
+#leveranciers td:first-child{color:var(--text);font-weight:500}
+.faqwrap{max-width:880px}
+.faq{border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;padding:20px 40px 20px 0;font-family:var(--fd);font-weight:600;font-size:18px;position:relative;min-height:44px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:6px;top:16px;font:500 24px var(--fm);color:var(--teal)}
+.faq details[open] summary::after{content:"−"}
+.faq details p{padding:0 0 22px;color:var(--muted);max-width:70ch}
+.faq summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0}}
+.br{font:500 12px var(--fs);fill:#7FA3D9;fill:#9DB0B2;opacity:.85}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.vsc{margin:0;border:1px solid #24404A;border-radius:16px;background:#0C1F24;padding:20px}
+.vsc.on{border-color:#34D6A9}
+.vsc figcaption{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-weight:500;margin-bottom:8px;color:#C9D5D6}
+.vsc .pill{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:#123A33;color:#34D6A9}
+.vsc .pill.off{background:#24404A;color:#C9D5D6}
+.vsc svg{width:100%;height:auto;display:block}
+.bl{font:500 13px var(--fs);fill:#C9D5D6}.ap{font:600 8px var(--fs);fill:#9DB0B2}
+.mv2{stroke-dasharray:2 10;animation:run 1.4s linear infinite}
+@media(prefers-reduced-motion:reduce){.mv2{animation:none}}
+.grid.four{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.how{margin-top:32px;padding:28px;border-radius:16px;background:#13292F;border:1px solid #24404A}
+.howg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;margin-top:14px}
+.howg p{display:grid;gap:4px;padding-left:14px;border-left:2px solid #34D6A9}
+.howg span{color:#9DB0B2;font-size:15px}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:32px}
+.wall span{display:grid;place-items:center;min-height:64px;border-radius:12px;background:var(--raised);border:1px solid var(--line);font:600 18px var(--fd);letter-spacing:-.01em;color:var(--text)}
+.samen{background:#0C1F24;border-top:1px solid #1d3740}.samen .vsc{background:#0A1A1E}
+.split+.shotf{margin-top:32px}
+.shotf{margin:0;display:grid;gap:10px;justify-items:center}
+.shotf figcaption{font-size:14px;color:var(--muted);text-align:center;max-width:70ch}
+button.shot{all:unset;box-sizing:border-box;position:relative;display:block;cursor:zoom-in;border-radius:16px;border:1px solid var(--line);overflow:hidden;background:#fff;width:fit-content;max-width:100%;box-shadow:0 1px 2px rgba(12,31,36,.06),0 12px 32px rgba(12,31,36,.08)}
+button.shot img{width:auto;max-width:100%;height:auto}
+button.shot:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.zoom{position:absolute;right:12px;bottom:12px;width:40px;height:40px;border-radius:10px;background:#0C1F24;color:#34D6A9;display:grid;place-items:center;opacity:.9}
+.zoom svg{width:20px;height:20px}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(6,18,21,.94);display:flex;flex-direction:column}
+.lb[hidden]{display:none}
+.lbin{flex:1;overflow:auto;display:grid;place-items:center;padding:56px 16px 16px}
+.lbin img{max-width:none;width:auto;height:auto;border-radius:12px;background:#fff}
+.lbx{position:absolute;top:10px;right:12px;width:44px;height:44px;border-radius:10px;border:1px solid #24404A;background:#13292F;color:#F5F6F1;font:500 26px/1 var(--fs);cursor:pointer;z-index:1}
+.big2{font-family:var(--fd);font-weight:600;color:var(--bright);white-space:nowrap;font-size:1.35em}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="i-zon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+  <symbol id="i-bat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.75h4"/><rect x="6.5" y="4.75" width="11" height="16.5" rx="2.5"/><path d="M9.5 17.5h5M9.5 14h5"/></symbol>
+  <symbol id="i-net" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 7.5 21M12 3l4.5 18M5 7.5h14M9.2 13.5h5.6M8 18.5h8"/></symbol>
+  <symbol id="i-ev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="10" height="18" rx="2"/><path d="m9.8 7.5-2 3.5h2.6l-2 3.5"/><path d="M14 9h2a2 2 0 0 1 2 2v5.25a1.5 1.5 0 0 0 3 0V8l-1.5-2"/></symbol>
+  <symbol id="i-huis" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.75 10.5 12 3.75l8.25 6.75V19a1.75 1.75 0 0 1-1.75 1.75h-13A1.75 1.75 0 0 1 3.75 19z"/><path d="M9.75 20.75v-5.5h4.5v5.5"/></symbol>
+  <symbol id="i-wp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.75" y="5" width="16.5" height="14" rx="2.5"/><circle cx="10" cy="12" r="3.5"/><path d="M10 8.5v7M6.5 12h7M16.5 9v6"/></symbol>
+  <symbol id="i-omv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.75" y="3.75" width="16.5" height="16.5" rx="2.5"/><path d="M19 5 5 19M7 8h4M7 10.5h4M13 15.5c.8-1.6 1.7-1.6 2.5 0s1.7 1.6 2.5 0"/></symbol>
+  <symbol id="i-meter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.75" width="16" height="16.5" rx="2.5"/><rect x="7.5" y="7" width="9" height="4.5" rx="1"/><path d="M8 15.5h2M14 15.5h2"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3"/></symbol>
+  <symbol id="i-klok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.25"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-offline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4l18 16M8.5 16.5a5 5 0 0 1 7 0M5 13a9.8 9.8 0 0 1 4-2.4M19 13a10 10 0 0 0-2.3-1.6M2 9.5a14.5 14.5 0 0 1 4.3-2.7M12 20h.01"/></symbol>
+  <symbol id="i-scherm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M9 20.5h6M12 16.5v4M6.5 13l3-3.5 2.5 2 4-4.5"/></symbol>
+  <symbol id="i-euro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 6.5A6.5 6.5 0 1 0 17.5 17.5M4.5 10.5h9M4.5 13.5h9"/></symbol>
+  <symbol id="i-weer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5v1.5M3.5 8H5M4.8 4.8l1 1M11.2 4.8l-1 1"/><path d="M5.6 10.4A3 3 0 1 1 10.9 7.5"/><path d="M7.5 19.5h9.25a3.75 3.75 0 0 0 .5-7.47 5 5 0 0 0-9.6 1.03A3.25 3.25 0 0 0 7.5 19.5z"/></symbol>
+  <symbol id="i-leer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5M4 19.5h16"/><path d="m7.5 15 3.5-4 3 2.5 5-6"/></symbol>
+  <symbol id="i-piek" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5h17" stroke-dasharray="2 3"/><path d="M3.5 19.5l4-6 3 3 3.5-6.5 3 4 3.5-2"/></symbol>
+  <symbol id="i-slot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></symbol>
+  <symbol id="i-schild" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 5.75v5.5c0 4.5 3 8 7 9.75 4-1.75 7-5.25 7-9.75v-5.5z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+  <symbol id="i-update" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 0 1-13.4 4.6M4.5 12a7.5 7.5 0 0 1 13.4-4.6"/><path d="M18 3.5v4h-4M6 20.5v-4h4"/></symbol>
+  <symbol id="i-eu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="7" rx="7.5" ry="3"/><path d="M4.5 7v10c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V7M4.5 12c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.75"/><path d="M4.5 20.25a7.5 7.5 0 0 1 15 0"/></symbol>
+  <symbol id="i-gsm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.75" width="11" height="18.5" rx="2.5"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></symbol>
+  <symbol id="i-web" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.4-7.5-10A4.25 4.25 0 0 1 12 7.8a4.25 4.25 0 0 1 7.5 2.7c0 5.6-7.5 10-7.5 10z"/></symbol>
+  <symbol id="i-zoom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8M10.5 7.5v6M7.5 10.5h6"/></symbol>
+  <pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="16" cy="16" r="1.6" fill="#24404A"/></pattern>
+ </defs>
+</svg>
+
+<nav class="nav" aria-label="Hoofdmenu">
+ <div class="wrap">
+  <a href="#top" aria-label="Gridpilot, naar boven"><img src="img/gridpilot-logo-reversed.svg" alt="Gridpilot" width="176" height="30"></a>
+  <ul>
+   <li><a href="#samen">Alle merken samen</a></li><li><a href="#waarom">Waarom</a></li><li><a href="#hoe">Hoe het werkt</a></li><li><a href="#besparing">Besparing</a></li><li><a href="#functies">Functies</a></li><li><a href="#leveranciers">Leveranciers</a></li><li><a href="#merken">Merken</a></li><li><a href="#faq">FAQ</a></li>
+  </ul>
+  <a class="btn p" href="#contact">Advies aanvragen</a>
+ </div>
+</nav>
+
+<header class="band dark hero" id="top">
+ <div class="pat" aria-hidden="true"><svg><rect width="100%" height="100%" fill="url(#dots)"/></svg></div>
+ <div class="wrap">
+  <div>
+   <p class="tag">Jouw energie, slim gestuurd.</p>
+   <h1 style="margin-top:12px">Al je merken. Eén brein.</h1>
+   <p class="lead">Omvormer van het ene merk, batterij van het andere, een laadpaal van een derde? De Gridpilot-controller in je meterkast spreekt ze allemaal aan en laat ze samenwerken als één installatie. Per kwartier een plan, per seconde bijgestuurd, en alles in één app.</p>
+   <div class="cta"><a class="btn p" href="#contact">Vraag advies</a><a class="btn s" href="#samen">Zo werkt alles samen</a></div>
+  </div>
+  <div>
+   <div class="flow" role="img" aria-label="Energiestroom: zonnepanelen, batterij, net, laadpaal en warmtepomp verbonden met de Gridpilot-controller">
+    <svg viewBox="0 0 600 470">
+     <g stroke="#24404A"><path class="ln" d="M300 235V108a14 14 0 0 1 14-14h150"/><path class="ln" d="M300 235V108a14 14 0 0 0-14-14H136"/><path class="ln" d="M300 235v127a14 14 0 0 0 14 14h150"/><path class="ln" d="M300 235v127a14 14 0 0 1-14 14H136"/><path class="ln" d="M300 235h220"/></g>
+     <path class="mv" stroke="#FFC23D" d="M464 94H314a14 14 0 0 0-14 14v127"/>
+     <path class="mv" stroke="#34D6A9" d="M300 235v127a14 14 0 0 0 14 14h150"/>
+     <path class="mv" stroke="#7FA3D9" d="M136 94h150a14 14 0 0 1 14 14v127"/>
+     <path class="mv" stroke="#B593F0" d="M300 235v127a14 14 0 0 1-14 14H136"/>
+     <path class="mv" stroke="#9DB0B2" d="M300 235h220"/>
+     <g><circle class="nd" cx="476" cy="94" r="30" stroke="#FFC23D"/><use href="#i-zon" x="462" y="80" width="28" height="28" color="#FFC23D"/><text class="lb" x="516" y="86">Zon</text><text class="vl" x="516" y="110">4,8 kW</text><text class="br" x="516" y="130">SAJ + Solis</text></g>
+     <g><circle class="nd" cx="476" cy="376" r="30" stroke="#34D6A9"/><use href="#i-bat" x="462" y="362" width="28" height="28" color="#34D6A9"/><text class="lb" x="516" y="368">Batterij</text><text class="vl" x="516" y="392">78 %</text><text class="br" x="516" y="412">Huawei LUNA2000</text></g>
+     <g><circle class="nd" cx="124" cy="94" r="30" stroke="#7FA3D9"/><use href="#i-net" x="110" y="80" width="28" height="28" color="#7FA3D9"/><text class="lb" x="84" y="86" text-anchor="end">Net</text><text class="vl" x="84" y="110" text-anchor="end">0,4 kW</text><text class="br" x="84" y="130" text-anchor="end">Eastron-meter</text></g>
+     <g><circle class="nd" cx="124" cy="376" r="30" stroke="#B593F0"/><use href="#i-ev" x="110" y="362" width="28" height="28" color="#B593F0"/><text class="lb" x="84" y="368" text-anchor="end">Laadpaal</text><text class="vl" x="84" y="392" text-anchor="end">2,3 kW</text><text class="br" x="84" y="412" text-anchor="end">Teltonika</text></g>
+     <g><circle class="nd" cx="532" cy="235" r="30" stroke="#9DB0B2"/><use href="#i-huis" x="518" y="221" width="28" height="28" color="#9DB0B2"/><text class="lb" x="532" y="290" text-anchor="middle">Woning</text></g>
+     <rect x="256" y="191" width="88" height="88" rx="22" fill="#0C1F24" stroke="#34D6A9" stroke-width="1.5"/>
+     <g transform="translate(268 203)"><path d="M52 12H22A10 10 0 0 0 12 22V42A10 10 0 0 0 22 52H42A10 10 0 0 0 52 42V32H45" fill="none" stroke="#34D6A9" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="32" r="6" fill="#FFB81C"/></g>
+    </svg>
+   </div>
+   <p class="note">Illustratie met voorbeeldwaarden en -merken</p>
+  </div>
+ </div>
+</header>
+
+<section class="band dark samen" id="samen">
+ <div class="wrap">
+  <div class="head"><h2>Verschillende merken, één installatie die samenwerkt</h2><p class="lead muted">Elk merk heeft zijn eigen app, zijn eigen instellingen en zijn eigen logica. Naast elkaar geplaatst werken ze elk voor zich. Gridpilot brengt ze samen: hij leest ze allemaal uit, maakt één plan en geeft elk toestel zijn deel van de taak.</p></div>
+  <div class="vs">
+   <figure class="vsc"><figcaption><span class="pill off">Zonder Gridpilot</span>Elk toestel apart, elk met zijn eigen app</figcaption><svg viewBox="0 0 360 270" role="img" aria-label="Zonder Gridpilot: vijf toestellen van verschillende merken, elk apart met een eigen app"><circle cx="70" cy="70" r="24" fill="#13292F" stroke="#FFC23D" stroke-width="2"/><use href="#i-zon" x="58" y="58" width="24" height="24" color="#FFC23D"/><text class="bl" x="70" y="112" text-anchor="middle">SAJ</text><rect x="88" y="36" width="22" height="22" rx="6" fill="#24404A"/><text class="ap" x="99" y="51" text-anchor="middle">app</text><circle cx="290" cy="70" r="24" fill="#13292F" stroke="#FFC23D" stroke-width="2"/><use href="#i-zon" x="278" y="58" width="24" height="24" color="#FFC23D"/><text class="bl" x="290" y="112" text-anchor="middle">Solis</text><rect x="308" y="36" width="22" height="22" rx="6" fill="#24404A"/><text class="ap" x="319" y="51" text-anchor="middle">app</text><circle cx="70" cy="200" r="24" fill="#13292F" stroke="#34D6A9" stroke-width="2"/><use href="#i-bat" x="58" y="188" width="24" height="24" color="#34D6A9"/><text class="bl" x="70" y="242" text-anchor="middle">Huawei</text><rect x="88" y="166" width="22" height="22" rx="6" fill="#24404A"/><text class="ap" x="99" y="181" text-anchor="middle">app</text><circle cx="290" cy="200" r="24" fill="#13292F" stroke="#B593F0" stroke-width="2"/><use href="#i-ev" x="278" y="188" width="24" height="24" color="#B593F0"/><text class="bl" x="290" y="242" text-anchor="middle">Teltonika</text><rect x="308" y="166" width="22" height="22" rx="6" fill="#24404A"/><text class="ap" x="319" y="181" text-anchor="middle">app</text><circle cx="180" cy="135" r="24" fill="#13292F" stroke="#7FA3D9" stroke-width="2"/><use href="#i-meter" x="168" y="123" width="24" height="24" color="#7FA3D9"/><text class="bl" x="180" y="177" text-anchor="middle">Eastron</text><rect x="198" y="101" width="22" height="22" rx="6" fill="#24404A"/><text class="ap" x="209" y="116" text-anchor="middle">app</text></svg></figure>
+   <figure class="vsc on"><figcaption><span class="pill">Met Gridpilot</span>Eén brein stuurt alles, één app toont alles</figcaption><svg viewBox="0 0 360 270" role="img" aria-label="Met Gridpilot: dezelfde vijf toestellen allemaal verbonden met de Gridpilot-controller"><path d="M180 135L60 60" stroke="#FFC23D" stroke-width="3" stroke-linecap="round" class="mv2"/><path d="M180 135L300 60" stroke="#FFC23D" stroke-width="3" stroke-linecap="round" class="mv2"/><path d="M180 135L60 210" stroke="#34D6A9" stroke-width="3" stroke-linecap="round" class="mv2"/><path d="M180 135L300 210" stroke="#B593F0" stroke-width="3" stroke-linecap="round" class="mv2"/><path d="M180 135L180 40" stroke="#7FA3D9" stroke-width="3" stroke-linecap="round" class="mv2"/><circle cx="60" cy="60" r="24" fill="#13292F" stroke="#FFC23D" stroke-width="2"/><use href="#i-zon" x="48" y="48" width="24" height="24" color="#FFC23D"/><text class="bl" x="60" y="102" text-anchor="middle">SAJ</text><circle cx="300" cy="60" r="24" fill="#13292F" stroke="#FFC23D" stroke-width="2"/><use href="#i-zon" x="288" y="48" width="24" height="24" color="#FFC23D"/><text class="bl" x="300" y="102" text-anchor="middle">Solis</text><circle cx="60" cy="210" r="24" fill="#13292F" stroke="#34D6A9" stroke-width="2"/><use href="#i-bat" x="48" y="198" width="24" height="24" color="#34D6A9"/><text class="bl" x="60" y="252" text-anchor="middle">Huawei</text><circle cx="300" cy="210" r="24" fill="#13292F" stroke="#B593F0" stroke-width="2"/><use href="#i-ev" x="288" y="198" width="24" height="24" color="#B593F0"/><text class="bl" x="300" y="252" text-anchor="middle">Teltonika</text><circle cx="180" cy="40" r="24" fill="#13292F" stroke="#7FA3D9" stroke-width="2"/><use href="#i-meter" x="168" y="28" width="24" height="24" color="#7FA3D9"/><text class="bl" x="214" y="45">Eastron</text><rect x="150" y="105" width="60" height="60" rx="16" fill="#0C1F24" stroke="#34D6A9" stroke-width="1.5"/><g transform="translate(160 115) scale(0.625)"><path d="M52 12H22A10 10 0 0 0 12 22V42A10 10 0 0 0 22 52H42A10 10 0 0 0 52 42V32H45" fill="none" stroke="#34D6A9" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="32" r="6" fill="#FFB81C"/></g></svg></figure>
+  </div>
+  <p class="note" style="text-align:left">Illustratie met voorbeeldmerken</p>
+  <div class="grid four" style="margin-top:32px">
+   <div class="card"><div class="ic"><svg><use href="#i-meter"/></svg></div><h3>Eén meter als maatstaf</h3><p class="muted">Gridpilot stuurt alles bij op wat je netmeter echt meet, binnen enkele seconden. Zo regelt geen enkel toestel nog op zijn eigen houtje.</p></div>
+   <div class="card"><div class="ic"><svg><use href="#i-klok"/></svg></div><h3>Eén plan voor alles</h3><p class="muted">Batterij, laadpaal en panelen volgen hetzelfde plan per kwartier, op dezelfde prijzen en hetzelfde piekdoel.</p></div>
+   <div class="card"><div class="ic"><svg><use href="#i-omv"/></svg></div><h3>Eerlijk verdeeld</h3><p class="muted">Omvormers worden samen beperkt met hetzelfde percentage. Bij meerdere batterijen laadt de leegste eerst en ontlaadt de volste eerst.</p></div>
+   <div class="card"><div class="ic"><svg><use href="#i-gsm"/></svg></div><h3>Eén app in plaats van vijf</h3><p class="muted">Alle merken samen in één dashboard: per omvormer, per batterij, de laadpaal en je meter.</p></div>
+  </div>
+  <div class="how">
+   <h3>Zo koppelen we elk merk</h3>
+   <div class="howg">
+    <p><b>Via het netwerk</b><span>Modbus TCP over je eigen netwerk.</span></p>
+    <p><b>Via een RS485-kabel</b><span>Rechtstreeks naar omvormer, batterij of meter.</span></p>
+    <p><b>Via SunSpec</b><span>De open standaard voor o.a. SMA, Fronius, Kostal en FIMER.</span></p>
+    <p><b>Met een extra meter</b><span>Voor een tweede PV-installatie of een laadpaal die we niet sturen.</span></p>
+   </div>
+   <p class="muted" style="margin-top:16px;font-size:15px">Je bestaande toestellen kunnen meestal gewoon mee. Je installateur kan toestellen op afstand toevoegen en testen, en bij de start rekent Gridpilot eerst alles uit in testmodus, zonder iets te schrijven, tot de metingen gecontroleerd zijn. Bij een probleem zet hij een omvormer automatisch terug in zijn eigen werkmodus.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="waarom">
+ <div class="wrap">
+  <div class="head"><h2>Drie manieren waarop Gridpilot je doet besparen</h2><p class="lead muted">Met een dynamisch contract verandert de stroomprijs elk kwartier. Wie op het juiste moment laadt, verbruikt en injecteert, betaalt minder. Gridpilot doet dat voor jou.</p></div>
+  <div class="grid three">
+   <div class="card"><div class="ic"><svg><use href="#i-zon"/></svg></div><h3>Nooit betalen om te injecteren</h3><p class="muted">Bij veel zon en wind wordt de marktprijs soms negatief: met een dynamisch contract betaal je dan om stroom te leveren. Zakt de injectieprijs onder nul, dan beperkt Gridpilot je omvormers tot wat je zelf verbruikt en in je batterij stopt. Is de prijs weer positief, dan produceren je panelen weer volledig.</p></div>
+   <div class="card"><div class="ic"><svg><use href="#i-bat"/></svg></div><h3>Slim laden en ontladen</h3><p class="muted">Elk kwartier maakt Gridpilot een nieuw plan voor de komende uren. Je batterij laadt in goedkope kwartieren en levert in dure. Hij kan energie ook bewust sparen voor een duurder moment later op de dag.</p></div>
+   <div class="card"><div class="ic"><svg><use href="#i-piek"/></svg></div><h3>Lagere kwartierpiek</h3><p class="muted">In Vlaanderen betaal je een deel van je netkosten op je hoogste kwartierafname van elke maand (minimum <span class="num">2,5 kW</span>). Gridpilot houdt je afname onder een piekdoel: de batterij vangt pieken op en de laadpaal remt af als het nodig is.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band dark" id="video">
+ <div class="wrap split rev">
+  <div class="head" style="margin:0"><h2>Gridpilot beslist. Elk kwartier.</h2><p class="lead muted">Op basis van de prijzen, het weerbericht en jouw verbruik stuurt Gridpilot zonnepanelen, batterij en laadpaal. En je ziet waarom.</p></div>
+  <div class="vid"><video controls playsinline preload="metadata" poster="img/video-poster.jpg"><source src="gridpilot-video.mp4" type="video/mp4">Je browser kan deze video niet afspelen.</video></div>
+ </div>
+</section>
+
+<section class="band" id="hoe">
+ <div class="wrap">
+  <div class="head"><h2>Eén controller stuurt al je toestellen</h2></div>
+  <div class="devs">
+   <div class="dev"><svg style="color:var(--f-sol)"><use href="#i-zon"/></svg>Zonnepanelen</div>
+   <div class="dev"><svg style="color:var(--f-bat)"><use href="#i-bat"/></svg>Thuisbatterij</div>
+   <div class="dev"><svg style="color:var(--f-grid)"><use href="#i-meter"/></svg>Digitale meter</div>
+   <div class="dev"><svg style="color:var(--f-ev)"><use href="#i-ev"/></svg>Laadpaal</div>
+   <div class="dev"><svg style="color:var(--f-home)"><use href="#i-huis"/></svg>Woning</div>
+  </div>
+  <div class="grid">
+   <div class="card"><div class="ic"><svg><use href="#i-chip"/></svg></div><h3>De Gridpilot-controller</h3><p class="muted">Zit in je meterkast en leest elke paar seconden je meter, omvormers, batterij en laadpaal uit.</p></div>
+   <div class="card"><div class="ic"><svg><use href="#i-klok"/></svg></div><h3>Beslist zelf</h3><p class="muted">Per kwartier maakt hij een plan, per seconde stuurt hij bij op wat je netmeter echt meet.</p></div>
+   <div class="card"><div class="ic"><svg><use href="#i-offline"/></svg></div><h3>Regelt lokaal</h3><p class="muted">Valt je internet weg, dan blijft hij sturen met de prijzen die hij al kent, meestal tot het einde van vandaag of morgen.</p></div>
+   <div class="card"><div class="ic"><svg><use href="#i-scherm"/></svg></div><h3>Alles live te volgen</h3><p class="muted">In het dashboard en de app zie je wat er gebeurt, wat het oplevert en wat Gridpilot de komende uren van plan is.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band raisedband" id="live">
+ <div class="wrap">
+  <div class="split" style="align-items:start;margin-bottom:32px">
+   <h2>Je ziet wat er gebeurt, en waarom</h2>
+   <ul class="list" style="margin:0">
+    <li><div class="ic"><svg><use href="#i-klok"/></svg></div><p><b>Live</b><span>De energiestroom van dit moment, per omvormer en per batterij. In één zin staat wat Gridpilot nu doet en waarom.</span></p></li>
+    <li><div class="ic"><svg><use href="#i-euro"/></svg></div><p><b>Kosten</b><span>Kosten en besparing per maand en per jaar, plus de leveranciersvergelijking.</span></p></li>
+    <li><div class="ic"><svg><use href="#i-leer"/></svg></div><p><b>Planning</b><span>De prijzen per kwartier en wat de batterij de komende uren doet, als grafiek en als lijst.</span></p></li>
+    <li><div class="ic"><svg><use href="#i-omv"/></svg></div><p><b>Sturing en Toestellen</b><span>Strategie, contract, piekdoel en batterij, en de status van alle toestellen en de controller zelf.</span></p></li>
+   </ul>
+  </div>
+  <figure class="shotf"><button class="shot" type="button" data-src="img/dashboard.webp" aria-label="Vergroot: Het Live-scherm van het Gridpilot-dashboard"><img src="img/dashboard.webp" alt="Het Live-scherm van het Gridpilot-dashboard" width="1222" height="711"><span class="zoom" aria-hidden="true"><svg><use href="#i-zoom"/></svg></span></button><figcaption>Het Live-scherm: kerncijfers van vandaag, wat de EMS nu doet en de energiestroom.</figcaption></figure>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <div class="head"><h2>Elk kwartier een nieuw plan</h2><p class="lead muted">Voor de komende uren, tot het einde van morgen zodra de prijzen van morgen bekend zijn.</p></div>
+  <div style="margin-bottom:32px"><figure class="shotf"><button class="shot" type="button" data-src="img/planning.webp" aria-label="Vergroot: Planning in het dashboard"><img src="img/planning.webp" alt="Planning in het dashboard" width="1560" height="761"><span class="zoom" aria-hidden="true"><svg><use href="#i-zoom"/></svg></span></button><figcaption>Planning: energie per kwartier, met laden van het net, laden met zonne-energie, ontladen en laadtoestand.</figcaption></figure></div>
+  <div class="grid three">
+   <div class="card"><div class="ic"><svg><use href="#i-euro"/></svg></div><h3>Jouw prijzen</h3><p class="muted">De afname- en injectieprijs per kwartier, volgens de formule van jouw contract.</p></div>
+   <div class="card"><div class="ic"><svg><use href="#i-leer"/></svg></div><h3>Jouw verbruik</h3><p class="muted">Het verwachte verbruik, dat Gridpilot zelf leert uit je metingen.</p></div>
+   <div class="card"><div class="ic"><svg><use href="#i-weer"/></svg></div><h3>Jouw panelen</h3><p class="muted">De verwachte opbrengst uit het weerbericht, voor de ligging, helling en oriëntatie van jouw panelen.</p></div>
+   <div class="card"><div class="ic"><svg><use href="#i-bat"/></svg></div><h3>Jouw batterij</h3><p class="muted">Laadtoestand, capaciteit en vermogen.</p></div>
+   <div class="card"><div class="ic"><svg><use href="#i-piek"/></svg></div><h3>Capaciteitstarief</h3><p class="muted">Je afname blijft onder je piekdoel.</p></div>
+   <div class="card"><div class="ic"><svg><use href="#i-update"/></svg></div><h3>Laad- en ontlaadverlies</h3><p class="muted">Laden van het net gebeurt alleen als het ná verlies echt goedkoper uitkomt.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band raisedband">
+ <div class="wrap">
+  <div class="head"><h2>Gridpilot leert hoe jij verbruikt</h2><p class="lead muted">Per kwartier bewaart hij je verbruik, samen met de buitentemperatuur en de zonne-instraling. Voor elk kwartier kijkt hij naar hetzelfde kwartier op dezelfde soort dag in de laatste 8 weken.</p></div>
+  <div class="steps">
+   <div class="step" style="background:var(--bg)"><small>Na ongeveer een week</small><h3>Je dag- en weekpatroon</h3><p>Werkdag, zaterdag en zondag apart.</p></div>
+   <div class="step" style="background:var(--bg)"><small>Na enkele weken</small><h3>Echt op jou afgestemd</h3><p>Recente weken en dagen met een gelijkaardige temperatuur wegen zwaarder. Zo weet hij dat een warmtepomp bij vriesweer meer verbruikt.</p></div>
+   <div class="step" style="background:var(--bg)"><small>Doorlopend</small><h3>Je panelen leren kennen</h3><p>Hij leert hoeveel jouw panelen echt opbrengen tegenover wat het weerbericht beloofde.</p></div>
+   <div class="step" style="background:var(--bg)"><small>Binnen enkele seconden</small><h3>Bijsturen</h3><p>Een wolk of een extra toestel? Gridpilot stuurt meteen bij op wat je netmeter echt meet.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band dark" id="besparing">
+ <div class="wrap">
+  <div class="head"><h2>Besparing elke maand gemeten, niet beloofd</h2><p class="lead muted">Gridpilot rekent je besparing elke maand uit op je eigen gemeten gegevens, niet met een simulatie vooraf. In het tabblad Kosten zie je per maand en per jaar:</p></div>
+  <div class="grid">
+   <div class="card"><h3>Wat je energie kostte</h3><p class="muted">Afname, injectie-inkomsten en capaciteitstarief, met de echte prijzen van jouw contract per kwartier.</p></div>
+   <div class="card"><h3>Besparing door de batterij</h3><p class="muted">Dezelfde maand doorgerekend alsof je géén batterij had, inclusief de hogere kwartierpiek die je dan gehad zou hebben.</p></div>
+   <div class="card"><h3>Besparing door beperken</h3><p class="muted">Wat injecteren gekost zou hebben in de kwartieren met een negatieve prijs, en hoe vaak dat voorkwam.</p></div>
+   <div class="card"><h3>Autarkie en zelfconsumptie</h3><p class="muted">Welk deel van je verbruik je zelf opwekte of uit je batterij haalde, en welk deel van je zonne-energie je zelf gebruikte.</p></div>
+  </div>
+  <div class="measured">
+   <p class="mlabel">Gemeten bij onze installaties</p>
+   <p class="mtext">Tot <span class="big2">€ 600</span> per jaar of <span class="big2">25 %</span> minder op je energiefactuur.</p>
+  </div>
+  <div class="split2">
+   <div><h3>Bewust voorzichtig berekend</h3><p class="muted" style="margin-top:8px">Bij het beperken schat Gridpilot de gemiste opbrengst met een rechte lijn tussen de productie vlak ervoor en vlak erna; midden op de dag ligt de echte opbrengst hoger. Energie die op het einde van een periode nog in de batterij zit, telt niet mee. De echte besparing ligt dus meestal iets hoger. Vaste kosten (abonnement, databeheer, vaste vergoedingen) zitten niet in de berekening: het dashboard is een goede schatting, geen factuur.</p></div>
+   <div><h3>Wat de besparing bepaalt</h3><ul class="dots"><li>Je contract: met een dynamisch contract is de winst het grootst.</li><li>De grootte van je batterij en je zonne-installatie.</li><li>Je verbruiksprofiel: warmtepomp, elektrische wagen, thuiswerk.</li><li>Het aantal kwartieren met negatieve prijzen, dat de laatste jaren sterk toeneemt.</li></ul></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="functies">
+ <div class="wrap">
+  <div class="head"><h2>Elk toestel, zoals jij het wil</h2></div>
+  <div class="tabs" role="tablist" aria-label="Functies per toestel">
+   <button role="tab" id="t-bat" aria-controls="p-bat" aria-selected="true"><svg><use href="#i-bat"/></svg>Batterij</button>
+   <button role="tab" id="t-pv" aria-controls="p-pv" aria-selected="false" tabindex="-1"><svg><use href="#i-zon"/></svg>Zonnepanelen</button>
+   <button role="tab" id="t-ev" aria-controls="p-ev" aria-selected="false" tabindex="-1"><svg><use href="#i-ev"/></svg>Laadpaal</button>
+  </div>
+
+  <div class="panel" role="tabpanel" id="p-bat" aria-labelledby="t-bat">
+   <div class="pgrid">
+    <div class="modes">
+     <div class="mode"><b>Minimaliseer kosten</b><p>Aanbevolen bij een dynamisch contract. Slim laden en ontladen op prijzen, verwacht verbruik, weerbericht en capaciteitstarief. Laden van het net en ontladen naar het net zijn optioneel (dat laatste staat standaard uit).</p></div>
+     <div class="mode"><b>Zelfconsumptie</b><p>Laden met zonne-overschot, ontladen bij verbruik, nooit van het net laden.</p></div>
+     <div class="mode"><b>Enkel peak shaving</b><p>De batterij blijft vol en vangt alleen pieken boven het piekdoel op.</p></div>
+     <div class="mode"><b>Niet sturen</b><p>De batterij volgt haar eigen instelling. Gridpilot toont ter vergelijking wat hij zou doen.</p></div>
+    </div>
+    <div><ul class="dots" style="margin-top:0"><li><b>Meerdere batterijen:</b> elk apart gestuurd; de leegste laadt eerst, de volste ontlaadt eerst.</li><li><b>Beschermd:</b> instelbare minimale en maximale laadtoestand (standaard <span class="num">10 %</span> en <span class="num">100 %</span>).</li><li><b>Veilig:</b> bij een probleem zet Gridpilot de omvormer terug in zijn eigen werkmodus.</li></ul></div>
+   </div>
+   <div style="margin-top:24px"><figure class="shotf"><button class="shot" type="button" data-src="img/batterijen.webp" aria-label="Vergroot: Batterijen per toestel in het dashboard"><img src="img/batterijen.webp" alt="Batterijen per toestel in het dashboard" width="847" height="331"><span class="zoom" aria-hidden="true"><svg><use href="#i-zoom"/></svg></span></button><figcaption>Meerdere batterijen van verschillende merken, elk met zijn eigen laadtoestand.</figcaption></figure></div>
+  </div>
+
+  <div class="panel" role="tabpanel" id="p-pv" aria-labelledby="t-pv" hidden>
+   <div class="modes">
+    <div class="mode"><b><span class="num">1</span>Prijs per kwartier</b><p>Gridpilot volgt de injectieprijs van elk kwartier, volgens de formule van je contract.</p></div>
+    <div class="mode"><b><span class="num">2</span>Beperken onder nul</b><p>Zakt de injectieprijs onder nul, dan beperkt hij de omvormers precies tot wat je verbruikt en in je batterij stopt.</p></div>
+    <div class="mode"><b><span class="num">3</span>Injectielimiet</b><p>Werkt ook met een maximale injectie die je netbeheerder oplegt.</p></div>
+    <div class="mode"><b><span class="num">4</span>Je ziet het</b><p>Hoeveel minuten er vandaag beperkt werd, en welke kwartieren de komende uren onder de drempel liggen.</p></div>
+   </div>
+   <p class="pnote"><b>Meerdere omvormers?</b> Ze worden samen gestuurd, allemaal met hetzelfde percentage, zodat geen enkele onnodig meer inlevert.</p>
+  </div>
+
+  <div class="panel" role="tabpanel" id="p-ev" aria-labelledby="t-ev" hidden>
+   <div class="pgrid">
+    <div class="modes">
+     <div class="mode"><b>Snel laden</b><p>Het maximale vermogen dat laadpaal en aansluiting toelaten.</p></div>
+     <div class="mode"><b>Enkel zon</b><p>Alleen met zonne-overschot. Start na een minuut overschot en stopt pas na vijf minuten tekort: een voorbijdrijvende wolk onderbreekt het laden niet.</p></div>
+     <div class="mode"><b>Minimum + zon</b><p>Altijd laden aan het minimum (<span class="num">6 A</span>), aangevuld met zonne-overschot.</p></div>
+     <div class="mode"><b>Niet laden</b><p>Kies met één tik in de app.</p></div>
+    </div>
+    <div><ul class="dots" style="margin-top:0"><li>De laadpaal kan je piekdoel respecteren.</li><li>De thuisbatterij voedt standaard enkel de woning, zodat ze niet in één keer leegloopt in de wagen. Dat is instelbaar.</li><li>Valt de sturing weg, dan valt de laadpaal na ongeveer <span class="num">30 s</span> terug op haar eigen veilige instelling.</li></ul></div>
+   </div>
+   <div style="margin-top:24px"><figure class="shotf"><button class="shot" type="button" data-src="img/laadpaal.webp" aria-label="Vergroot: Laadpaal in het dashboard"><img src="img/laadpaal.webp" alt="Laadpaal in het dashboard" width="811" height="436"><span class="zoom" aria-hidden="true"><svg><use href="#i-zoom"/></svg></span></button><figcaption>De laadpaal in het dashboard, met de gekozen laadmodus.</figcaption></figure></div>
+  </div>
+ </div>
+</section>
+
+<section class="band raisedband" id="leveranciers">
+ <div class="wrap">
+  <div class="head"><h2>Werkt met jouw leverancier</h2><p class="lead muted">Dynamisch contract (aanbevolen), vast of variabel: Gridpilot rekent met de formule van jouw contract. Bij een vast tarief stuurt hij vooral op zelfconsumptie, capaciteitstarief en injectielimiet.</p></div>
+  <div class="pgrid">
+   <div>
+    <h3 style="margin-bottom:12px">Ingebouwde tarievenlijst</h3>
+    <p class="muted" style="margin-bottom:16px">Bij de installatie kies je je leverancier, product, netbeheerder en soort klant; alle formules en nettarieven worden ingevuld. Stand november 2026:</p>
+    <table class="stack"><thead><tr><th>Leverancier</th><th>Dynamisch product</th></tr></thead><tbody id="lev"></tbody></table>
+   </div>
+   <div style="display:grid;gap:16px;align-content:start">
+    <div class="card" style="background:var(--bg)"><h3>Officiële marktprijzen</h3><p class="muted">De Belgische day-ahead-prijzen per kwartier (EPEX/Belpex BE), elke dag opgehaald. Die van morgen komen rond het middaguur.</p></div>
+    <div class="card" style="background:var(--bg)"><h3>Alle Fluvius-regio's</h3><p class="muted">Antwerpen, Halle-Vilvoorde, Imewo, Kempen, Limburg, Midden-Vlaanderen, West en Zenne-Dijle, met het capaciteitstarief per regio, accijns en btw.</p></div>
+    <div class="card" style="background:var(--bg)"><h3>Altijd actueel</h3><p class="muted">Elke week controleert Gridpilot de publieke overzichten van dynamische contracten en de lijst van vergunde leveranciers van de VREG. Bij een wijziging kijken we de tariefkaart na voor we de lijst aanpassen.</p></div>
+   </div>
+  </div>
+  <div class="split" style="margin-top:clamp(40px,5vw,72px);align-items:start">
+   <div>
+    <h2>Welke leverancier past bij jou?</h2>
+   </div>
+   <div>
+    <p class="lead muted" style="margin-top:12px">Gridpilot rekent alle dynamische contracten door op jouw eigen afname en injectie per kwartier, met de echte marktprijs, over de laatste 30 dagen, 90 dagen of een heel jaar.</p>
+    <ul class="dots" style="margin-top:16px"><li>Enkel wat per leverancier verschilt, telt mee: formule en opslag, groene stroom en WKK, vaste vergoeding.</li><li>Hoe langer Gridpilot meet, hoe betrouwbaarder. Na een jaar telt ook zomer tegenover winter mee.</li><li>Een indicatieve schatting op basis van je verleden, geen advies of offerte: kijk de voorwaarden na voor je overstapt.</li></ul>
+   </div>
+  </div>
+  <figure class="shotf"><button class="shot" type="button" data-src="img/leveranciers.webp" aria-label="Vergroot: Leveranciersvergelijking in het dashboard"><img src="img/leveranciers.webp" alt="Leveranciersvergelijking in het dashboard" width="1105" height="902"><span class="zoom" aria-hidden="true"><svg><use href="#i-zoom"/></svg></span></button><figcaption>De leveranciersvergelijking op eigen gemeten verbruik.</figcaption></figure>
+ </div>
+</section>
+
+<section class="band" id="merken">
+ <div class="wrap">
+  <div class="head"><h2>Merken die Gridpilot samenbrengt</h2><p class="lead muted">Combineer gerust: een SAJ-omvormer naast een Solis-hybride, een Huawei-batterij en een Teltonika-laadpaal. Gridpilot laat ze samenwerken. Exacte modellen kijken we altijd na bij het advies.</p></div>
+  <div class="wall" id="wall"></div>
+  <div class="brands" id="brands"></div>
+ </div>
+</section>
+
+<section class="band raisedband" id="veilig">
+ <div class="wrap">
+  <div class="head"><h2>Veilig, privé en betrouwbaar</h2></div>
+  <div class="grid three">
+   <div class="card" style="background:var(--bg)"><div class="ic"><svg><use href="#i-offline"/></svg></div><h3>Lokale sturing</h3><p class="muted">Werkt verder zonder internet en start vanzelf weer na een stroomonderbreking.</p></div>
+   <div class="card" style="background:var(--bg)"><div class="ic"><svg><use href="#i-slot"/></svg></div><h3>Versleuteld</h3><p class="muted">Alle verbindingen via TLS, zoals bij internetbankieren. Elke controller heeft een eigen wachtwoord en kan enkel zijn eigen gegevens sturen en ophalen.</p></div>
+   <div class="card" style="background:var(--bg)"><div class="ic"><svg><use href="#i-chip"/></svg></div><h3>Kopieerbescherming</h3><p class="muted">De server legt de hardware van je controller vast. Een gekopieerde geheugenkaart wordt geweigerd.</p></div>
+   <div class="card" style="background:var(--bg)"><div class="ic"><svg><use href="#i-eu"/></svg></div><h3>Data in de EU</h3><p class="muted">Op een server van VB-TEC BV in een datacenter in Nederland, met elke nacht een back-up die 30 dagen bewaard wordt. Enkel technische meetgegevens, plus naam en e-mail om aan te melden.</p></div>
+   <div class="card" style="background:var(--bg)"><div class="ic"><svg><use href="#i-update"/></svg></div><h3>Veilige updates</h3><p class="muted">Op afstand en digitaal ondertekend. Werkt een nieuwe versie niet goed, dan zet de controller zichzelf terug naar de vorige.</p></div>
+   <div class="card" style="background:var(--bg)"><div class="ic"><svg><use href="#i-schild"/></svg></div><h3>Zelfherstellend</h3><p class="muted">Verliest de controller lang zijn verbinding, dan herstart hij zichzelf. Hij bewaakt ook zijn eigen voeding.</p></div>
+   <div class="card" style="background:var(--bg)"><div class="ic"><svg><use href="#i-hand"/></svg></div><h3>Support op afstand</h3><p class="muted">We helpen zonder langs te komen. Technische toegang gaat enkel open wanneer nodig, sluit automatisch na een vaste tijd, en elke wijziging wordt gelogd.</p></div>
+   <div class="card" style="background:var(--bg)"><div class="ic"><svg><use href="#i-scherm"/></svg></div><h3>Testmodus bij de start</h3><p class="muted">Gridpilot rekent alles uit maar schrijft niets, tot de metingen gecontroleerd zijn.</p></div>
+   <div class="card" style="background:var(--bg)"><div class="ic"><svg><use href="#i-gsm"/></svg></div><h3>Dashboard en app</h3><p class="muted">Android-app (Gridpilot EMS) en op iPhone een web-app via "Zet op beginscherm". Nieuwe functies verschijnen vanzelf. Meerdere installaties onder één account; historiek tot 5 jaar terug.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="starten">
+ <div class="wrap">
+  <div class="head"><h2>Zo werkt het</h2></div>
+  <div class="start">
+   <div class="card"><span class="num">1</span><h3>Advies</h3><p class="muted">We bekijken je installatie, je contract en je verbruik.</p></div>
+   <div class="card"><span class="num">2</span><h3>Installatie</h3><p class="muted">De Gridpilot-controller komt in je meterkast, gekoppeld aan meter, omvormer(s), batterij en laadpaal.</p></div>
+   <div class="card"><span class="num">3</span><h3>Instellen</h3><p class="muted">Samen kiezen we je contract, je piekdoel en je strategie.</p></div>
+   <div class="card"><span class="num">4</span><h3>Leren</h3><p class="muted">De eerste week leert Gridpilot je verbruik kennen.</p></div>
+   <div class="card"><span class="num">5</span><h3>Besparen en volgen</h3><p class="muted">Je volgt alles live in de app, met elke maand je gemeten besparing.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band raisedband" id="faq">
+ <div class="wrap faqwrap">
+  <div class="head"><h2>Veelgestelde vragen</h2></div>
+  <div class="faq" id="faqlist"></div>
+ </div>
+</section>
+
+<section class="band dark contact" id="contact">
+ <div class="pat" aria-hidden="true"><svg><rect width="100%" height="100%" fill="url(#dots)"/></svg></div>
+ <div class="wrap">
+  <div>
+   <h2>Jouw energie, slim gestuurd.</h2>
+   <p class="lead muted" style="margin-top:16px">Vraag advies. We bekijken je installatie, je contract en je verbruik, en zeggen eerlijk wat Gridpilot voor jou kan doen.</p>
+  </div>
+  <div class="links">
+   <a href="mailto:info@gridpilot.be?subject=Advies%20Gridpilot"><svg><use href="#i-mail"/></svg>info@gridpilot.be<span>Advies aanvragen</span></a>
+   <a href="https://ems.gridpilot.be" target="_blank" rel="noopener"><svg><use href="#i-user"/></svg>ems.gridpilot.be<span>Dashboard en app</span></a>
+   <a href="gridpilot-datasheet.pdf" target="_blank" rel="noopener"><svg><use href="#i-doc"/></svg>Datasheet<span>PDF</span></a>
+  </div>
+ </div>
+</section>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Vergrote schermafbeelding"><button class="lbx" type="button" id="lbx" aria-label="Sluiten">×</button><div class="lbin" id="lbin"><img id="lbimg" alt=""></div></div>
+<footer>
+ <div class="wrap">
+  <img src="img/gridpilot-logo-reversed.svg" alt="Gridpilot" width="152" height="26">
+  <p>Gridpilot is een merk van VB-TEC BV · Brugsesteenweg 81, 8740 Pittem · BTW BE 0730.762.663</p>
+ </div>
+</footer>
+
+<script>
+{
+ const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+ const brands=[
+  {ic:'i-omv',t:'Omvormers',c:'var(--f-sol)',l:['SAJ R5, R6, PLUS, H2, HS2, CHS2','Huawei SUN2000','Sungrow','Solis','SolarEdge','Growatt','GoodWe','Deye','SMA (SunSpec)','Fronius (SunSpec)','Kostal (SunSpec)','FIMER (SunSpec)']},
+  {ic:'i-bat',t:'Batterijsturing',c:'var(--f-bat)',l:['SAJ H2, HS2, CHS2','Solis-hybrides S5/S6-EH, RHI','Huawei LUNA2000','andere merken vaak uitleesbaar']},
+  {ic:'i-meter',t:'Energiemeters',c:'var(--f-grid)',l:['Eastron SDM120, SDM630','CHINT DDSU666, DTSU666','extra meter voor 2e PV-installatie of laadpaal']},
+  {ic:'i-ev',t:'Laadpaal',c:'var(--f-ev)',l:['Teltonika TeltoCharge (gestuurd)','andere laadpalen gemeten met een extra energiemeter']}
+ ];
+ const wall=['SAJ','Huawei','Sungrow','Solis','SolarEdge','Growatt','GoodWe','Deye','SMA','Fronius','Kostal','FIMER','Eastron','CHINT','Teltonika'];
+ document.getElementById('wall').innerHTML=wall.map(w=>`<span>${esc(w)}</span>`).join('');
+ document.getElementById('brands').innerHTML=brands.map(b=>`<div class="brow"><h3><svg style="color:${b.c}"><use href="#${b.ic}"/></svg>${esc(b.t)}</h3><div class="chips">${b.l.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`).join('');
+
+ const lev=[['Ecopower','Dynamische burgerstroom'],['Ecofix Gas & Power','Ecofix Motion / Motion Online'],['Ebem','Groen Dyn@mic'],['Eneco','Zon & Wind Dynamisch'],['Energie.be','Dynamisch tarief online'],['ENGIE','DYNAMIC'],['Frank Energie','Stroom Dynamisch'],['Luminus','Dynamic Online Elektriciteit'],['OCTA+','ECODYNAMIC / Elektriciteit Dynamic'],['Power2You','DYNAMIC EL'],['Servolt Energie','DYNAMIC CONTROL EL'],['Smappee Smiles','Dynamic Sunplus EL'],['TotalEnergies','myDynamic'],['Trevion','Dynamisch Plus / LIFEPOWR Dynamisch Particulier']];
+ document.getElementById('lev').innerHTML=lev.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('');
+
+ const faq=[
+  ['Mijn toestellen zijn van verschillende merken. Werkt dat?','Ja, daar is Gridpilot net voor gemaakt. Hij leest elk toestel apart uit, via het netwerk, een RS485-kabel of SunSpec, en stuurt ze samen op één plan en op wat je netmeter meet. Meerdere omvormers worden samen beperkt met hetzelfde percentage, en meerdere batterijen worden zo verdeeld dat ze gelijk geladen blijven.'],
+  ['Moet ik mijn bestaande toestellen vervangen?','Meestal niet. Bestaande zonnepanelen, batterijen en laadpalen kunnen doorgaans mee. Wat Gridpilot niet rechtstreeks stuurt, kan vaak wel uitgelezen of met een extra energiemeter gemeten worden. Bij het advies kijken we je exacte modellen na.'],
+  ['Wat doet Gridpilot precies?','De Gridpilot-controller in je meterkast leest elke paar seconden je digitale meter, omvormer(s), thuisbatterij en laadpaal uit. Hij beslist zelf of de batterij laadt of ontlaadt, of de laadpaal sneller of trager laadt, en of je zonnepanelen even afremmen als injecteren geld zou kosten.'],
+  ['Heb ik een dynamisch contract nodig?','Nee, Gridpilot werkt ook met een vast of variabel tarief. Dan stuurt hij vooral op zelfconsumptie, het capaciteitstarief en de injectielimiet. Met een dynamisch contract is de winst wel het grootst, omdat verbruik en laden naar de goedkope kwartieren verschuiven.'],
+  ['Werkt Gridpilot met mijn energieleverancier?','Ja, met elke leverancier. Voor dynamische contracten kent Gridpilot de formules van de producten op de Belgische markt; je kiest bij de installatie gewoon je leverancier en product.'],
+  ['Hoeveel bespaar ik?','Dat hangt af van je contract, de grootte van je batterij en zonne-installatie, je verbruiksprofiel en het aantal kwartieren met negatieve prijzen. Bij onze installaties meten we een besparing tot € 600 per jaar of 25 % op de energiefactuur. Wat het voor jou wordt, meet Gridpilot elke maand op je eigen gegevens en toont hij in het tabblad Kosten.'],
+  ['Wat als mijn internet uitvalt?','Gridpilot regelt lokaal in je meterkast. Valt je internet weg, dan blijft hij sturen met de prijzen die hij al kent, meestal tot het einde van vandaag of morgen. Na een stroomonderbreking start hij vanzelf weer op.'],
+  ['Werkt het met mijn omvormer of batterij?','Gridpilot werkt met de meeste merken, waaronder SAJ, Huawei, Sungrow, Solis, SolarEdge, Growatt, GoodWe en Deye, en via SunSpec ook SMA, Fronius, Kostal en FIMER. De exacte modellen kijken we altijd na bij het advies.'],
+  ['Kan ik mijn elektrische wagen slim laden?','Ja. Je kiest met één tik in de app: snel laden, enkel zon, minimum + zon of niet laden. De Teltonika TeltoCharge wordt rechtstreeks gestuurd; andere laadpalen kunnen met een extra energiemeter gemeten worden.'],
+  ['Hoe snel kent Gridpilot mijn verbruik?','Na ongeveer een week kent hij je dag- en weekpatroon, na enkele weken is het profiel echt op jou afgestemd. Daarna blijft hij zich aanpassen, bijvoorbeeld aan een warmtepomp die bij vriesweer meer verbruikt.'],
+  ['Wat gebeurt er met mijn gegevens?','Er worden enkel technische meetgegevens verzameld, plus je naam en e-mail om aan te melden. Ze staan op een server van VB-TEC BV in een datacenter in Nederland, met elke nacht een back-up die 30 dagen bewaard wordt. Alle verbindingen zijn versleuteld.'],
+  ['Hoe volg ik alles op?','In het online dashboard en in de app: de Android-app Gridpilot EMS, en op iPhone een web-app via "Zet op beginscherm". Nieuwe functies verschijnen vanzelf, zonder app-update. Meerdere installaties kunnen onder één account.']
+ ];
+ document.getElementById('faqlist').innerHTML=faq.map(q=>`<details><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join('');
+
+ const lb=document.getElementById('lb'),lbimg=document.getElementById('lbimg');let last=null;
+ const close=()=>{lb.hidden=true;document.body.style.overflow='';last&&last.focus();};
+ document.querySelectorAll('button.shot').forEach(s=>s.addEventListener('click',()=>{last=s;lbimg.src=s.dataset.src;lbimg.alt=s.querySelector('img').alt;lb.hidden=false;document.body.style.overflow='hidden';document.getElementById('lbx').focus();}));
+ document.getElementById('lbx').addEventListener('click',close);
+ lb.addEventListener('click',e=>{if(e.target===lb||e.target.id==='lbin')close();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!lb.hidden)close();});
+ const tabs=[...document.querySelectorAll('[role=tab]')];
+ const show=t=>{tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on});};
+ tabs.forEach((t,i)=>{
+  t.addEventListener('click',()=>show(t));
+  t.addEventListener('keydown',e=>{
+   if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+   const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];show(n);n.focus();e.preventDefault();
+  });
+ });
+}
+</script>
+</body>
+</html>
