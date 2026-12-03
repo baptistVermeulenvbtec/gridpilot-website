@@ -54,11 +54,11 @@ p{margin:0}.muted{color:var(--muted)}.lead{font-size:18px;line-height:1.6;max-wi
 .nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--night) 92%,transparent);backdrop-filter:blur(10px);color:var(--paper);border-bottom:1px solid #1d3740}
 .nav .wrap{display:flex;align-items:center;gap:24px;min-height:64px;padding:0 max(5vw,16px);max-width:none}
 .nav img{height:30px;width:auto}
-.nav ul{display:flex;gap:4px;list-style:none;margin:0 0 0 auto;padding:0;overflow-x:auto}
+.nav ul{display:flex;gap:4px;list-style:none;margin:0 0 0 auto;padding:0;overflow:visible;white-space:nowrap}
 .nav ul a{color:#C9D5D6;text-decoration:none;font-size:14px;font-weight:500;padding:10px 10px;border-radius:8px;white-space:nowrap}
 .nav ul a:hover{color:#fff;background:#13292F}
 .nav .btn{min-height:40px;padding:0 16px;font-size:14px}
-@media(max-width:960px){.nav ul{display:none}.nav .btn{margin-left:auto}}
+@media(max-width:1100px){.nav ul a{padding:10px 7px;font-size:13.5px}}@media(max-width:960px){.nav ul{display:none}.nav .btn{margin-left:auto}}
 /* hero */
 .hero{position:relative;overflow:hidden;padding-top:clamp(40px,6vw,88px)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(24px,4vw,56px);align-items:center}
