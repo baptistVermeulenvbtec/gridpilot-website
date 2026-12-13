@@ -211,6 +211,11 @@ button.shot:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
 .lbin img{max-width:none;width:auto;height:auto;border-radius:12px;background:#fff}
 .lbx{position:absolute;top:10px;right:12px;width:44px;height:44px;border-radius:10px;border:1px solid #24404A;background:#13292F;color:#F5F6F1;font:500 26px/1 var(--fs);cursor:pointer;z-index:1}
 .big2{font-family:var(--fd);font-weight:600;color:var(--bright);white-space:nowrap;font-size:1.35em}
+.ctrl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.ctrlimg{margin:0;border-radius:24px;overflow:hidden;background:#F5F6F1}
+.ctrlimg img{width:100%;height:auto}
+.eyebrow{color:var(--teal);font-weight:600;margin-bottom:8px}
+@media(max-width:860px){.ctrl{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -243,6 +248,10 @@ button.shot:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
   <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
   <symbol id="i-hand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.4-7.5-10A4.25 4.25 0 0 1 12 7.8a4.25 4.25 0 0 1 7.5 2.7c0 5.6-7.5 10-7.5 10z"/></symbol>
   <symbol id="i-zoom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8M10.5 7.5v6M7.5 10.5h6"/></symbol>
+  <symbol id="i-lan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 19v-4h8v4M9 9h.01M12 9h.01M15 9h.01"/></symbol>
+  <symbol id="i-rs485" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="17" height="10" rx="2"/><circle cx="8" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="16" cy="12" r="1.5"/><path d="M8 3.5V7M16 3.5V7"/></symbol>
+  <symbol id="i-p1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 20v-5h6v5M10 15v2M12 15v2M14 15v2"/><path d="M8.5 8h7"/></symbol>
+  <symbol id="i-zigbee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 13.5a5 5 0 0 1 7 0M5.5 10.5a9.2 9.2 0 0 1 13 0"/><rect x="8" y="16" width="8" height="5" rx="1.5"/><path d="M10.5 18.5h.01M13.5 18.5h.01"/></symbol>
   <pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="16" cy="16" r="1.6" fill="#24404A"/></pattern>
  </defs>
 </svg>
@@ -349,6 +358,23 @@ button.shot:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
    <div class="card"><div class="ic"><svg><use href="#i-klok"/></svg></div><h3>Beslist zelf</h3><p class="muted">Per kwartier maakt hij een plan, per seconde stuurt hij bij op wat je netmeter echt meet.</p></div>
    <div class="card"><div class="ic"><svg><use href="#i-offline"/></svg></div><h3>Regelt lokaal</h3><p class="muted">Valt je internet weg, dan blijft hij sturen met de prijzen die hij al kent, meestal tot het einde van vandaag of morgen.</p></div>
    <div class="card"><div class="ic"><svg><use href="#i-scherm"/></svg></div><h3>Alles live te volgen</h3><p class="muted">In het dashboard en de app zie je wat er gebeurt, wat het oplevert en wat Gridpilot de komende uren van plan is.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="controller" style="padding-top:0">
+ <div class="wrap ctrl">
+  <figure class="ctrlimg"><img src="img/controller.webp" alt="De Gridpilot-controller: een compacte aluminium behuizing met vier netwerkpoorten, montagevoeten en een antenne" width="1040" height="940"></figure>
+  <div>
+   <p class="eyebrow">De hardware</p>
+   <h2>De Gridpilot-controller</h2>
+   <p class="lead muted" style="margin:14px 0 8px">Een compacte aluminium behuizing voor in je meterkast, met montagevoeten. Alle aansluitingen om toestellen van elk merk samen te brengen zitten erin.</p>
+   <ul class="list">
+    <li><div class="ic"><svg><use href="#i-lan"/></svg></div><p><b>4 netwerkpoorten</b><span>Voor je internet en voor omvormers, batterijen en laadpalen via het netwerk (Modbus TCP).</span></p></li>
+    <li><div class="ic"><svg><use href="#i-rs485"/></svg></div><p><b>RS485-poort</b><span>Rechtstreeks naar omvormers, batterijen en energiemeters (Modbus RTU).</span></p></li>
+    <li><div class="ic"><svg><use href="#i-p1"/></svg></div><p><b>RJ12-aansluiting voor je digitale meter</b><span>Leest de gebruikerspoort van de digitale meter van Fluvius rechtstreeks uit.</span></p></li>
+    <li><div class="ic"><svg><use href="#i-zigbee"/></svg></div><p><b>Zigbee</b><span>Stuurt slimme stopcontacten aan, zodat ook gewone toestellen draaien op goedkope stroom of zonne-overschot.</span></p></li>
+   </ul>
   </div>
  </div>
 </section>
@@ -586,6 +612,8 @@ button.shot:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
   ['Kan ik mijn elektrische wagen slim laden?','Ja. Je kiest met één tik in de app: snel laden, enkel zon, minimum + zon of niet laden. De Teltonika TeltoCharge wordt rechtstreeks gestuurd; andere laadpalen kunnen met een extra energiemeter gemeten worden.'],
   ['Hoe snel kent Gridpilot mijn verbruik?','Na ongeveer een week kent hij je dag- en weekpatroon, na enkele weken is het profiel echt op jou afgestemd. Daarna blijft hij zich aanpassen, bijvoorbeeld aan een warmtepomp die bij vriesweer meer verbruikt.'],
   ['Wat gebeurt er met mijn gegevens?','Er worden enkel technische meetgegevens verzameld, plus je naam en e-mail om aan te melden. Ze staan op een server van Gridpilot in een datacenter in Nederland, met elke nacht een back-up die 30 dagen bewaard wordt. Alle verbindingen zijn versleuteld.'],
+  ['Kan Gridpilot ook gewone toestellen aansturen?','Ja. De Gridpilot-controller heeft Zigbee aan boord en stuurt daarmee slimme stopcontacten aan. Zo kan een toestel zonder eigen sturing, zoals een boiler of een droogkast, aan gaan op een goedkoop moment of bij zonne-overschot.'],
+  ['Hoe wordt de controller aangesloten?','De controller komt in je meterkast. Hij heeft 4 netwerkpoorten, een RS485-poort voor omvormers, batterijen en meters, een RJ12-aansluiting voor de gebruikerspoort van je digitale meter van Fluvius, en Zigbee voor slimme stopcontacten.'],
   ['Hoe volg ik alles op?','In het online dashboard en in de app: de Android-app Gridpilot EMS, en op iPhone een web-app via "Zet op beginscherm". Nieuwe functies verschijnen vanzelf, zonder app-update. Meerdere installaties kunnen onder één account.']
  ];
  document.getElementById('faqlist').innerHTML=faq.map(q=>`<details><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join('');
