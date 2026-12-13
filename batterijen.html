@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gridstore-thuisbatterijen — Gridpilot</title>
+<meta name="description" content="Gridstore-thuisbatterijen van 10 tot 50 kWh: LiFePO₄, 51,2 V, tot 16 units parallel. PowerMove 10, PowerFlex 16, PowerCube 35 en PowerTitan 50. Een merk van VB-TEC BV.">
+<link rel="icon" href="img/gridpilot-app-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE  rustig in controle, technisch eerlijk: echte cijfers, echte schermen, Vlaams en kort.
+   IDEA   de site gedraagt zich als het Gridpilot-dashboard: één hub, vijf toestellen, stromen die bewegen.
+   PICTURE een live energiestroom rond de G-hub in de hero, daarna de echte schermen van het dashboard.
+   COLOUR Grid Ink-banden en Paper, Pilot Teal voor acties, Solar Amber enkel voor de hub; flow-kleuren per toestel.
+   TYPE   Space Grotesk 600 titels, Inter tekst, JetBrains Mono voor elk getal met eenheid. LAYOUT banden over de volle breedte, inhoud tot 1200px. */
+:root{color-scheme:light dark;
+ --ink:#0C1F24;--teal:light-dark(#0B7A68,#34D6A9);--teal-d:light-dark(#075A4D,#2BB892);--solar:#FFB81C;
+ --mint:light-dark(#D7F5EA,#123A33);--bg:light-dark(#F5F6F1,#0A1A1E);--raised:light-dark(#FFFFFF,#13292F);--sunk:light-dark(#E9EDE8,#061215);
+ --line:light-dark(#D9E0DC,#24404A);--text:light-dark(#0C1F24,#F5F6F1);--muted:light-dark(#56686B,#9DB0B2);--on-teal:light-dark(#FFFFFF,#0C1F24);
+ --f-sol:light-dark(#B57A00,#FFC23D);--f-bat:light-dark(#0E8A6A,#34D6A9);--f-grid:light-dark(#4A6FA5,#7FA3D9);--f-ev:light-dark(#8E5BD0,#B593F0);--f-home:light-dark(#6B7C80,#9DB0B2);
+ --night:#0A1A1E;--paper:#F5F6F1;--bright:#34D6A9;
+ --fd:"Space Grotesk",system-ui,sans-serif;--fs:Inter,system-ui,sans-serif;--fm:"JetBrains Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--fs);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--teal)}img{max-width:100%;display:block}
+.wrap{max-width:1200px;margin:0 auto}
+.band{padding:clamp(48px,7vw,104px) max(5vw,16px)}
+.dark{background:var(--night);color:var(--paper)}.dark .muted{color:#9DB0B2}.dark a{color:var(--bright)}
+.raisedband{background:var(--raised)}
+h1,h2,h3{font-family:var(--fd);font-weight:600;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(38px,5.4vw,60px);line-height:1.03}
+h2{font-size:clamp(30px,3.6vw,44px);line-height:1.06;max-width:22ch}
+h3{font-size:20px;line-height:1.25;letter-spacing:-.01em}
+p{margin:0}.muted{color:var(--muted)}.lead{font-size:18px;line-height:1.6;max-width:60ch}
+.num{font-family:var(--fm);font-weight:500;white-space:nowrap}
+.head{display:grid;gap:14px;margin-bottom:clamp(28px,4vw,48px)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.card{background:var(--raised);border:1px solid var(--line);border-radius:16px;padding:24px;display:grid;gap:8px;align-content:start}
+.dark .card{background:#13292F;border-color:#24404A}
+.ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--mint);color:var(--teal);margin-bottom:6px}
+.ic svg{width:22px;height:22px}
+.dark .ic{background:#123A33;color:var(--bright)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:8px;font:600 15px/1 var(--fs);text-decoration:none;border:1px solid transparent}
+.btn.p{background:var(--teal);color:var(--on-teal)}.btn.p:hover{background:var(--teal-d)}
+.dark .btn.p{background:var(--bright);color:var(--ink)}
+.btn.s{border-color:currentColor;color:inherit}
+.btn:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.dark .btn:focus-visible{outline-color:var(--bright)}
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--night) 92%,transparent);backdrop-filter:blur(10px);color:var(--paper);border-bottom:1px solid #1d3740}
+.nav .wrap{display:flex;align-items:center;gap:24px;min-height:64px;padding:0 max(5vw,16px);max-width:none}
+.nav img{height:30px;width:auto}
+.nav ul{display:flex;gap:4px;list-style:none;margin:0 0 0 auto;padding:0;overflow:visible;white-space:nowrap}
+.nav ul a{color:#C9D5D6;text-decoration:none;font-size:14px;font-weight:500;padding:10px 10px;border-radius:8px;white-space:nowrap}
+.nav ul a:hover{color:#fff;background:#13292F}
+.nav .btn{min-height:40px;padding:0 16px;font-size:14px}
+@media(max-width:1380px){.nav ul a{padding:10px 6px;font-size:13.5px}}@media(max-width:1260px){.nav ul{display:none}.nav .btn{margin-left:auto}}
+/* hero */
+.hero{position:relative;overflow:hidden;padding-top:clamp(40px,6vw,88px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero .tag{color:var(--bright);font-weight:500}
+.hero .lead{color:#C9D5D6;margin:20px 0 32px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.flow{position:relative;aspect-ratio:600/470;width:100%}
+.flow svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ln{fill:none;stroke-width:3;stroke-linecap:round}
+.mv{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:2 14;animation:run 1.4s linear infinite}
+.mv.rev{animation-direction:reverse}
+@keyframes run{to{stroke-dashoffset:-32}}
+@media(prefers-reduced-motion:reduce){.mv{animation:none}html{scroll-behavior:auto}}
+.nd{fill:#13292F;stroke-width:2.5}
+.lb{font:500 14px var(--fs);fill:#9DB0B2}.vl{font:500 19px var(--fm);fill:#F5F6F1}
+.note{font-size:13px;color:#9DB0B2;margin-top:10px;text-align:right}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.note{text-align:left}}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.stat{background:var(--raised);padding:22px}
+.stat .num{font-size:clamp(28px,3vw,36px);line-height:1.1;display:block;margin-bottom:6px}
+.stat p{font-size:14px;color:var(--muted)}
+/* screenshots */
+.shot{border-radius:16px;border:1px solid var(--line);overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(12,31,36,.06),0 12px 32px rgba(12,31,36,.08)}
+.dark .shot{border-color:#24404A;box-shadow:none}
+.split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.split.rev{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+.split.rev>:first-child{order:2}
+@media(max-width:860px){.split,.split.rev{grid-template-columns:minmax(0,1fr)}.split.rev>:first-child{order:0}}
+.list{display:grid;gap:18px;margin:24px 0 0;padding:0;list-style:none}
+.list li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:start}
+.list .ic{margin:0}
+.list b{display:block;font-weight:600}
+.list span{color:var(--muted);font-size:15px}
+.dark .list span{color:#9DB0B2}
+/* devices */
+.devs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.dev{border-radius:16px;padding:18px 16px;display:grid;gap:10px;justify-items:start;background:var(--raised);border:1px solid var(--line);font-weight:600}
+.dev svg{width:28px;height:28px}
+@media(max-width:700px){.devs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* timeline */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;counter-reset:s}
+.step{position:relative;padding:22px 22px 22px 22px;border-top:3px solid var(--teal);background:var(--raised);border-radius:0 0 16px 16px}
+.step small{display:block;font-family:var(--fm);font-size:13px;color:var(--teal);margin-bottom:6px}
+.step p{color:var(--muted);font-size:15px;margin-top:6px}
+/* result */
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.res .card .big{font-size:clamp(44px,6vw,68px);line-height:1;color:var(--bright)}
+.fine{font-size:13px;color:#9DB0B2;margin-top:18px;max-width:80ch}
+/* modes */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.tabs button{font:600 15px var(--fs);min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--raised);color:var(--text);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.tabs button svg{width:18px;height:18px}
+.tabs button[aria-selected=true]{background:var(--teal);border-color:var(--teal);color:var(--on-teal)}
+.panel[hidden]{display:none}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.mode{background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:18px}
+.mode b{display:flex;gap:10px;align-items:baseline;font-family:var(--fd);font-weight:600;font-size:17px;margin-bottom:4px}
+.mode b .num{color:var(--teal);font-size:14px}
+.mode p{color:var(--muted);font-size:15px}
+.pnote{margin-top:16px;padding:16px 18px;border-radius:12px;background:var(--mint);font-size:15px}
+.pgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+/* brands */
+.brands{display:grid;gap:0;border-top:1px solid var(--line)}
+.brow{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1px solid var(--line);align-items:start}
+.brow h3{display:flex;gap:10px;align-items:center;font-size:17px}
+.brow h3 svg{width:22px;height:22px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{padding:6px 12px;border-radius:999px;background:var(--raised);border:1px solid var(--line);font-size:14px;white-space:nowrap}
+@media(max-width:640px){.brow{grid-template-columns:minmax(0,1fr)}}
+/* spec table */
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:14px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{width:200px;font-weight:600}
+td{color:var(--muted)}
+/* video */
+.vid{border-radius:16px;overflow:hidden;background:#000;aspect-ratio:16/9;border:1px solid #24404A}
+.vid video{width:100%;height:100%;display:block}
+/* start */
+.start{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.start .card{padding:20px}
+.start .num{color:var(--teal);font-size:14px}
+/* contact + footer */
+.contact{position:relative;overflow:hidden}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:center}
+.links{display:grid;gap:10px}
+.links a{display:flex;align-items:center;gap:14px;padding:16px 18px;border:1px solid #24404A;border-radius:12px;background:#13292F;text-decoration:none;color:var(--paper);font-weight:500}
+.links a svg{width:22px;height:22px;color:var(--bright);flex:none}
+.links a span{color:#9DB0B2;font-size:14px;font-weight:400;margin-left:auto;white-space:nowrap}
+@media(max-width:860px){.contact .wrap{grid-template-columns:minmax(0,1fr)}}
+.pat{position:absolute;inset:0;pointer-events:none;opacity:.55}
+.pat svg{width:100%;height:100%}
+.hero .wrap,.contact .wrap{position:relative}
+footer{background:#061215;color:#9DB0B2;font-size:14px;padding:28px max(5vw,16px)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;justify-content:space-between}
+footer img{height:26px;width:auto}
+.grid.three{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.measured{margin:28px 0;padding:28px;border:1.5px dashed #34D6A9;border-radius:16px;background:#0C1F24}
+.mlabel{font-size:14px;color:#9DB0B2;margin-bottom:6px}
+.mtext{font-family:var(--fd);font-weight:600;font-size:clamp(22px,2.6vw,30px);line-height:1.25;letter-spacing:-.01em}
+.mfine{font-size:14px;color:#9DB0B2;margin-top:8px}
+.fill{font-family:var(--fm);font-weight:500;color:var(--bright);background:#123A33;border-radius:6px;padding:0 8px;white-space:nowrap}
+.split2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:32px}
+.dots{margin:12px 0 0;padding:0 0 0 20px;display:grid;gap:8px;color:var(--muted);font-size:15px}
+.dark .dots{color:#9DB0B2}.dots b{color:var(--text)}.dark .dots b{color:var(--paper)}
+.dots li::marker{color:var(--teal)}
+#leveranciers table th{width:auto;color:var(--muted);font-size:13px;font-weight:500}
+#leveranciers td:first-child{color:var(--text);font-weight:500}
+.faqwrap{max-width:880px}
+.faq{border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;padding:20px 40px 20px 0;font-family:var(--fd);font-weight:600;font-size:18px;position:relative;min-height:44px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:6px;top:16px;font:500 24px var(--fm);color:var(--teal)}
+.faq details[open] summary::after{content:"−"}
+.faq details p{padding:0 0 22px;color:var(--muted);max-width:70ch}
+.faq summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0}}
+.br{font:500 12px var(--fs);fill:#7FA3D9;fill:#9DB0B2;opacity:.85}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.vsc{margin:0;border:1px solid #24404A;border-radius:16px;background:#0C1F24;padding:20px}
+.vsc.on{border-color:#34D6A9}
+.vsc figcaption{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-weight:500;margin-bottom:8px;color:#C9D5D6}
+.vsc .pill{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:#123A33;color:#34D6A9}
+.vsc .pill.off{background:#24404A;color:#C9D5D6}
+.vsc svg{width:100%;height:auto;display:block}
+.bl{font:500 13px var(--fs);fill:#C9D5D6}.ap{font:600 8px var(--fs);fill:#9DB0B2}
+.mv2{stroke-dasharray:2 10;animation:run 1.4s linear infinite}
+@media(prefers-reduced-motion:reduce){.mv2{animation:none}}
+.grid.four{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.how{margin-top:32px;padding:28px;border-radius:16px;background:#13292F;border:1px solid #24404A}
+.howg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;margin-top:14px}
+.howg p{display:grid;gap:4px;padding-left:14px;border-left:2px solid #34D6A9}
+.howg span{color:#9DB0B2;font-size:15px}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:32px}
+.wall span{display:grid;place-items:center;min-height:64px;border-radius:12px;background:var(--raised);border:1px solid var(--line);font:600 18px var(--fd);letter-spacing:-.01em;color:var(--text)}
+.samen{background:#0C1F24;border-top:1px solid #1d3740}.samen .vsc{background:#0A1A1E}
+.split+.shotf{margin-top:32px}
+.shotf{margin:0;display:grid;gap:10px;justify-items:center}
+.shotf figcaption{font-size:14px;color:var(--muted);text-align:center;max-width:70ch}
+button.shot{all:unset;box-sizing:border-box;position:relative;display:block;cursor:zoom-in;border-radius:16px;border:1px solid var(--line);overflow:hidden;background:#fff;width:fit-content;max-width:100%;box-shadow:0 1px 2px rgba(12,31,36,.06),0 12px 32px rgba(12,31,36,.08)}
+button.shot img{width:auto;max-width:100%;height:auto}
+button.shot:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.zoom{position:absolute;right:12px;bottom:12px;width:40px;height:40px;border-radius:10px;background:#0C1F24;color:#34D6A9;display:grid;place-items:center;opacity:.9}
+.zoom svg{width:20px;height:20px}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(6,18,21,.94);display:flex;flex-direction:column}
+.lb[hidden]{display:none}
+.lbin{flex:1;overflow:auto;display:grid;place-items:center;padding:56px 16px 16px}
+.lbin img{max-width:none;width:auto;height:auto;border-radius:12px;background:#fff}
+.lbx{position:absolute;top:10px;right:12px;width:44px;height:44px;border-radius:10px;border:1px solid #24404A;background:#13292F;color:#F5F6F1;font:500 26px/1 var(--fs);cursor:pointer;z-index:1}
+.big2{font-family:var(--fd);font-weight:600;color:var(--bright);white-space:nowrap;font-size:1.35em}
+.ctrl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.ctrlimg{margin:0;border-radius:24px;overflow:hidden;background:#F5F6F1}
+.ctrlimg img{width:100%;height:auto}
+.eyebrow{color:var(--teal);font-weight:600;margin-bottom:8px}
+@media(max-width:860px){.ctrl{grid-template-columns:minmax(0,1fr)}}
+.gs-hero h1{margin-top:14px}.gs-hero .lg{height:40px;width:auto}
+.prods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.pc{background:var(--raised);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.pc .im{aspect-ratio:4/5;background:#e9e9e6;overflow:hidden}.pc .im img{width:100%;height:100%;object-fit:cover}
+.pc .bd{padding:20px;display:grid;gap:10px;flex:1;align-content:start}
+.pc h3{font-size:22px}
+.pc .kw{display:flex;gap:10px;align-items:baseline;font-family:var(--fm);font-weight:500;font-size:22px}.pc .kw i{font-style:normal;font-size:13px;color:var(--teal);margin-left:2px}.pc .kw span{color:var(--line)}
+.pc dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:4px 0 0;font-size:14px}.pc dt{color:var(--muted)}.pc dd{margin:0}
+.pc .btn{margin-top:auto;justify-self:start;color:var(--teal)}
+.cmp{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--raised)}
+.cmp table{min-width:860px}.cmp th,.cmp td{padding:12px 14px;white-space:normal;vertical-align:top}.cmp td.n{white-space:nowrap}.cmp th{width:auto}.cmp thead th{font-family:var(--fd);font-size:16px;color:var(--text);border-bottom:2px solid var(--line)}
+.cmp tbody th{font-weight:600;color:var(--text)}.cmp td{color:var(--muted)}.cmp td.n{font-family:var(--fm);color:var(--text)}
+.cmp tbody tr:nth-child(even){background:color-mix(in srgb,var(--bg) 60%,transparent)}
+.nav ul a.on{color:#fff;background:#13292F}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="i-zon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+  <symbol id="i-bat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.75h4"/><rect x="6.5" y="4.75" width="11" height="16.5" rx="2.5"/><path d="M9.5 17.5h5M9.5 14h5"/></symbol>
+  <symbol id="i-net" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 7.5 21M12 3l4.5 18M5 7.5h14M9.2 13.5h5.6M8 18.5h8"/></symbol>
+  <symbol id="i-ev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="10" height="18" rx="2"/><path d="m9.8 7.5-2 3.5h2.6l-2 3.5"/><path d="M14 9h2a2 2 0 0 1 2 2v5.25a1.5 1.5 0 0 0 3 0V8l-1.5-2"/></symbol>
+  <symbol id="i-huis" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.75 10.5 12 3.75l8.25 6.75V19a1.75 1.75 0 0 1-1.75 1.75h-13A1.75 1.75 0 0 1 3.75 19z"/><path d="M9.75 20.75v-5.5h4.5v5.5"/></symbol>
+  <symbol id="i-wp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.75" y="5" width="16.5" height="14" rx="2.5"/><circle cx="10" cy="12" r="3.5"/><path d="M10 8.5v7M6.5 12h7M16.5 9v6"/></symbol>
+  <symbol id="i-omv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.75" y="3.75" width="16.5" height="16.5" rx="2.5"/><path d="M19 5 5 19M7 8h4M7 10.5h4M13 15.5c.8-1.6 1.7-1.6 2.5 0s1.7 1.6 2.5 0"/></symbol>
+  <symbol id="i-meter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.75" width="16" height="16.5" rx="2.5"/><rect x="7.5" y="7" width="9" height="4.5" rx="1"/><path d="M8 15.5h2M14 15.5h2"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3"/></symbol>
+  <symbol id="i-klok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.25"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-offline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4l18 16M8.5 16.5a5 5 0 0 1 7 0M5 13a9.8 9.8 0 0 1 4-2.4M19 13a10 10 0 0 0-2.3-1.6M2 9.5a14.5 14.5 0 0 1 4.3-2.7M12 20h.01"/></symbol>
+  <symbol id="i-scherm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M9 20.5h6M12 16.5v4M6.5 13l3-3.5 2.5 2 4-4.5"/></symbol>
+  <symbol id="i-euro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 6.5A6.5 6.5 0 1 0 17.5 17.5M4.5 10.5h9M4.5 13.5h9"/></symbol>
+  <symbol id="i-weer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5v1.5M3.5 8H5M4.8 4.8l1 1M11.2 4.8l-1 1"/><path d="M5.6 10.4A3 3 0 1 1 10.9 7.5"/><path d="M7.5 19.5h9.25a3.75 3.75 0 0 0 .5-7.47 5 5 0 0 0-9.6 1.03A3.25 3.25 0 0 0 7.5 19.5z"/></symbol>
+  <symbol id="i-leer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5M4 19.5h16"/><path d="m7.5 15 3.5-4 3 2.5 5-6"/></symbol>
+  <symbol id="i-piek" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5h17" stroke-dasharray="2 3"/><path d="M3.5 19.5l4-6 3 3 3.5-6.5 3 4 3.5-2"/></symbol>
+  <symbol id="i-slot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></symbol>
+  <symbol id="i-schild" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 5.75v5.5c0 4.5 3 8 7 9.75 4-1.75 7-5.25 7-9.75v-5.5z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+  <symbol id="i-update" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 0 1-13.4 4.6M4.5 12a7.5 7.5 0 0 1 13.4-4.6"/><path d="M18 3.5v4h-4M6 20.5v-4h4"/></symbol>
+  <symbol id="i-eu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="7" rx="7.5" ry="3"/><path d="M4.5 7v10c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V7M4.5 12c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.75"/><path d="M4.5 20.25a7.5 7.5 0 0 1 15 0"/></symbol>
+  <symbol id="i-gsm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.75" width="11" height="18.5" rx="2.5"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></symbol>
+  <symbol id="i-web" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.4-7.5-10A4.25 4.25 0 0 1 12 7.8a4.25 4.25 0 0 1 7.5 2.7c0 5.6-7.5 10-7.5 10z"/></symbol>
+  <symbol id="i-zoom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8M10.5 7.5v6M7.5 10.5h6"/></symbol>
+  <symbol id="i-lan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 19v-4h8v4M9 9h.01M12 9h.01M15 9h.01"/></symbol>
+  <symbol id="i-rs485" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="17" height="10" rx="2"/><circle cx="8" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="16" cy="12" r="1.5"/><path d="M8 3.5V7M16 3.5V7"/></symbol>
+  <symbol id="i-p1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 20v-5h6v5M10 15v2M12 15v2M14 15v2"/><path d="M8.5 8h7"/></symbol>
+  <symbol id="i-zigbee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 13.5a5 5 0 0 1 7 0M5.5 10.5a9.2 9.2 0 0 1 13 0"/><rect x="8" y="16" width="8" height="5" rx="1.5"/><path d="M10.5 18.5h.01M13.5 18.5h.01"/></symbol>
+  <pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="16" cy="16" r="1.6" fill="#24404A"/></pattern>
+ </defs>
+</svg>
+
+<nav class="nav" aria-label="Hoofdmenu">
+ <div class="wrap">
+  <a href="./" aria-label="Gridpilot, naar de startpagina"><img src="img/gridpilot-logo-reversed.svg" alt="Gridpilot" width="176" height="30"></a>
+  <ul>
+   <li><a href="./">Gridpilot EMS</a></li><li><a href="./#samen">Alle merken samen</a></li><li><a href="batterijen" class="on" aria-current="page">Batterijen</a></li><li><a href="#types">Types</a></li><li><a href="#vergelijk">Vergelijken</a></li><li><a href="./#faq">FAQ</a></li>
+  </ul>
+  <a class="btn p" href="#contact">Advies aanvragen</a>
+ </div>
+</nav>
+
+<header class="band dark hero gs-hero" id="top">
+ <div class="pat" aria-hidden="true"><svg><rect width="100%" height="100%" fill="url(#dots)"/></svg></div>
+ <div class="wrap">
+  <div>
+   <img class="lg" src="img/gridstore/gridstore-logo-reversed.svg" alt="Gridstore" width="200" height="40">
+   <h1>Gridstore-thuisbatterijen</h1>
+   <p class="lead">LiFePO₄-batterijen van 10 tot 50 kWh voor thuis en op de werkplek. Allemaal 51,2 V, met touchscreen en tot 16 units parallel uit te breiden, zodat je opslag meegroeit met je installatie.</p>
+   <div class="cta"><a class="btn p" href="#types">Bekijk de vier types</a><a class="btn s" href="#vergelijk">Vergelijk de specificaties</a></div>
+  </div>
+  <div><div class="shot" style="background:#e9e9e6;border-color:#24404A"><img src="img/gridstore/powerflex-16.webp" alt="Gridstore PowerFlex 16 met de ronde Gridstore-sticker" width="870" height="1023" style="max-height:480px;width:100%;object-fit:cover"></div></div>
+ </div>
+</header>
+
+<section class="band" id="types">
+ <div class="wrap">
+  <div class="head"><h2>Vier types, één familie</h2><p class="lead muted">Van een compacte batterij voor een woning tot een grote opslag voor een bedrijf: kies de capaciteit die past bij je verbruik en je zonne-installatie.</p></div>
+  <div class="prods"><article class="pc"><div class="im"><img src="img/gridstore/powermove-10.webp" alt="Gridstore PowerMove 10" loading="lazy"></div><div class="bd">
+<h3>PowerMove 10</h3><div class="kw">10,24<i>kWh</i><span>|</span>200<i>Ah</i></div>
+<dl><dt>Afmetingen</dt><dd>720 × 474 × 247 mm</dd><dt>Gewicht</dt><dd>88,7 kg</dd><dt>Display</dt><dd>Touchscreen</dd><dt>Communicatie</dt><dd>CAN · RS232 · RS485</dd></dl>
+<a class="btn s" href="datasheets/gridstore-powermove-10.pdf" target="_blank" rel="noopener"><svg width="18" height="18"><use href="#i-doc"/></svg>Datasheet (PDF)</a></div></article><article class="pc"><div class="im"><img src="img/gridstore/powerflex-16.webp" alt="Gridstore PowerFlex 16" loading="lazy"></div><div class="bd">
+<h3>PowerFlex 16</h3><div class="kw">16,08<i>kWh</i><span>|</span>314<i>Ah</i></div>
+<dl><dt>Afmetingen</dt><dd>687 × 300 × 800 mm</dd><dt>Gewicht</dt><dd>125,5 kg</dd><dt>Display</dt><dd>Touchscreen</dd><dt>Communicatie</dt><dd>CAN · RS232 · RS485</dd></dl>
+<a class="btn s" href="datasheets/gridstore-powerflex-16.pdf" target="_blank" rel="noopener"><svg width="18" height="18"><use href="#i-doc"/></svg>Datasheet (PDF)</a></div></article><article class="pc"><div class="im"><img src="img/gridstore/powercube-35.webp" alt="Gridstore PowerCube 35" loading="lazy"></div><div class="bd">
+<h3>PowerCube 35</h3><div class="kw">35,0<i>kWh</i><span>|</span>684<i>Ah</i></div>
+<dl><dt>Afmetingen</dt><dd>550 × 400 × 915 mm</dd><dt>Gewicht</dt><dd>218,5 kg</dd><dt>Display</dt><dd>5,5″ touchscreen</dd><dt>Communicatie</dt><dd>CAN · RS232 · RS485 · wifi · Bluetooth</dd></dl>
+<a class="btn s" href="datasheets/gridstore-powercube-35.pdf" target="_blank" rel="noopener"><svg width="18" height="18"><use href="#i-doc"/></svg>Datasheet (PDF)</a></div></article><article class="pc"><div class="im"><img src="img/gridstore/powertitan-50.webp" alt="Gridstore PowerTitan 50" loading="lazy"></div><div class="bd">
+<h3>PowerTitan 50</h3><div class="kw">50<i>kWh</i><span>|</span>1000<i>Ah</i></div>
+<dl><dt>Afmetingen</dt><dd>1015 × 435 × 855 mm</dd><dt>Gewicht</dt><dd>348 kg</dd><dt>Display</dt><dd>Touchscreen</dd><dt>Communicatie</dt><dd>CAN · RS232 · RS485</dd></dl>
+<a class="btn s" href="datasheets/gridstore-powertitan-50.pdf" target="_blank" rel="noopener"><svg width="18" height="18"><use href="#i-doc"/></svg>Datasheet (PDF)</a></div></article></div>
+ </div>
+</section>
+
+<section class="band raisedband" id="vergelijk">
+ <div class="wrap">
+  <div class="head"><h2>Specificaties naast elkaar</h2></div>
+  <div class="cmp" tabindex="0" aria-label="Vergelijkingstabel, scroll horizontaal op kleine schermen"><table><thead><tr><th scope="col"><span class="muted" style="font-family:var(--fs);font-size:14px;font-weight:500">Type</span></th><th scope="col">PowerMove 10</th><th scope="col">PowerFlex 16</th><th scope="col">PowerCube 35</th><th scope="col">PowerTitan 50</th></tr></thead><tbody><tr><th scope="row">Model</th><td class="n">L48200-MW</td><td class="n">L48314-MC</td><td class="n">L48684-M</td><td class="n">L481000-MC</td></tr><tr><th scope="row">Energie</th><td class="n">10,24 kWh</td><td class="n">16,08 kWh</td><td class="n">35,0 kWh</td><td class="n">50 kWh</td></tr><tr><th scope="row">Capaciteit</th><td class="n">200 Ah</td><td class="n">314 Ah</td><td class="n">684 Ah</td><td class="n">1000 Ah</td></tr><tr><th scope="row">Configuratie</th><td class="n">16S1P</td><td class="n">16S1P</td><td class="n">16S1P</td><td class="n">16S3P</td></tr><tr><th scope="row">Max. continue ontlaadstroom</th><td class="n">200 A</td><td class="n">200 A</td><td class="n">300 A</td><td class="n">200 A</td></tr><tr><th scope="row">Piek-ontlaadstroom</th><td class="n">400 A</td><td class="n">400 A</td><td class="n">600 A</td><td class="n">400 A</td></tr><tr><th scope="row">Standaard laadstroom</th><td class="n">&lt; 100 A</td><td class="n">&lt; 100 A</td><td class="n">&lt; 150 A</td><td class="n">&lt; 100 A</td></tr><tr><th scope="row">Afmetingen (b × d × h)</th><td class="n">720 × 474 × 247 mm</td><td class="n">687 × 300 × 800 mm</td><td class="n">550 × 400 × 915 mm</td><td class="n">1015 × 435 × 855 mm</td></tr><tr><th scope="row">Gewicht (netto / bruto)</th><td class="n">88,7 kg / 93,5 kg</td><td class="n">125,5 kg / 143 kg</td><td class="n">218,5 kg / 250 kg</td><td class="n">348 kg / 377 kg</td></tr><tr><th scope="row">Display</th><td class="">Touchscreen</td><td class="">Touchscreen</td><td class="">5,5″ touchscreen</td><td class="">Touchscreen</td></tr><tr><th scope="row">Communicatie</th><td class="">CAN · RS232 · RS485</td><td class="">CAN · RS232 · RS485</td><td class="">CAN · RS232 · RS485 · wifi · Bluetooth</td><td class="">CAN · RS232 · RS485</td></tr><tr><th scope="row">Koeling / balancering</th><td class="">Natuurlijk / actieve balancering</td><td class="">Natuurlijk / actieve balancering</td><td class="">Ingebouwde actieve balancering</td><td class="">Natuurlijk / actieve balancering</td></tr></tbody></table></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <div class="head"><h2>Wat elke Gridstore-batterij gemeen heeft</h2></div>
+  <div class="grid three">
+   <div class="card"><div class="ic"><svg><use href="#i-bat"/></svg></div><h3>LiFePO₄-cellen van Sunwoda</h3><p class="muted">Lithium-ijzerfosfaat: een stabiele, veilige celchemie met een lange levensduur.</p></div>
+   <div class="card"><div class="ic"><svg><use href="#i-meter"/></svg></div><h3><span class="num">51,2 V</span> nominale spanning</h3><p class="muted">Laadeindspanning <span class="num">58,4 V</span>, ontlaadeindspanning <span class="num">40 V</span>.</p></div>
+   <div class="card"><div class="ic"><svg><use href="#i-chip"/></svg></div><h3>Tot 16 units parallel</h3><p class="muted">Begin met één batterij en breid later uit tot 16 units.</p></div>
+   <div class="card"><div class="ic"><svg><use href="#i-scherm"/></svg></div><h3>Touchscreen</h3><p class="muted">Laadtoestand en status meteen op de batterij af te lezen.</p></div>
+   <div class="card"><div class="ic"><svg><use href="#i-rs485"/></svg></div><h3>CAN, RS232 en RS485</h3><p class="muted">Communicatie met je omvormer. De PowerCube 35 heeft ook wifi en Bluetooth.</p></div>
+   <div class="card"><div class="ic"><svg><use href="#i-schild"/></svg></div><h3>Gecertificeerd</h3><p class="muted">CE, UN38.3 en IEC 62619. Laden tussen <span class="num">0 °C</span> en <span class="num">45 °C</span>, ontladen tussen <span class="num">−20 °C</span> en <span class="num">65 °C</span>.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band dark contact" id="contact">
+ <div class="pat" aria-hidden="true"><svg><rect width="100%" height="100%" fill="url(#dots)"/></svg></div>
+ <div class="wrap">
+  <div>
+   <h2>Welke batterij past bij jou?</h2>
+   <p class="lead muted" style="margin-top:16px">Vraag advies. We bekijken je verbruik, je zonne-installatie en je omvormer, en zeggen welke Gridstore-batterij en welke capaciteit het beste past.</p>
+  </div>
+  <div class="links">
+   <a href="mailto:info@gridpilot.be?subject=Advies%20Gridstore-batterij"><svg><use href="#i-mail"/></svg>info@gridpilot.be<span>Advies aanvragen</span></a>
+   <a href="./"><svg><use href="#i-web"/></svg>Gridpilot EMS<span>Energiebeheer</span></a>
+  </div>
+ </div>
+</section>
+
+<footer>
+ <div class="wrap">
+  <img src="img/gridstore/gridstore-logo-reversed.svg" alt="Gridstore" width="150" height="30" style="height:28px;width:auto">
+  <p>Gridstore en Gridpilot zijn merken van VB-TEC BV · Brugsesteenweg 81, 8740 Pittem · BTW BE 0730.762.663</p>
+ </div>
+</footer>
+</body>
+</html>
