@@ -58,7 +58,7 @@ p{margin:0}.muted{color:var(--muted)}.lead{font-size:18px;line-height:1.6;max-wi
 .nav ul a{color:#C9D5D6;text-decoration:none;font-size:14px;font-weight:500;padding:10px 10px;border-radius:8px;white-space:nowrap}
 .nav ul a:hover{color:#fff;background:#13292F}
 .nav .btn{min-height:40px;padding:0 16px;font-size:14px}
-@media(max-width:1380px){.nav ul a{padding:10px 6px;font-size:13.5px}}@media(max-width:1260px){.nav ul{display:none}.nav .btn{margin-left:auto}}
+@media(max-width:1500px){.nav ul a{padding:10px 6px;font-size:13.5px}}@media(max-width:1290px){.nav ul{display:none}.nav .btn{margin-left:auto}}
 /* hero */
 .hero{position:relative;overflow:hidden;padding-top:clamp(40px,6vw,88px)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(24px,4vw,56px);align-items:center}
@@ -217,6 +217,9 @@ button.shot:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
 .eyebrow{color:var(--teal);font-weight:600;margin-bottom:8px}
 @media(max-width:860px){.ctrl{grid-template-columns:minmax(0,1fr)}}
 .gsrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.gsrow img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;border:1px solid #24404A}
+.btn.order{background:#FFB81C;color:#0C1F24}.btn.order:hover{background:#ffc94d}
+.nav .btn+.btn{margin-left:-12px}
+@media(max-width:520px){.nav .btn.p{display:none}.nav .btn.order{margin-left:auto}}
 </style>
 </head>
 <body>
@@ -263,7 +266,7 @@ button.shot:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
   <ul>
    <li><a href="#samen">Alle merken samen</a></li><li><a href="#waarom">Waarom</a></li><li><a href="#hoe">Hoe het werkt</a></li><li><a href="#besparing">Besparing</a></li><li><a href="#functies">Functies</a></li><li><a href="#leveranciers">Leveranciers</a></li><li><a href="#merken">Merken</a></li><li><a href="batterijen">Batterijen</a></li><li><a href="#faq">FAQ</a></li>
   </ul>
-  <a class="btn p" href="#contact">Advies aanvragen</a>
+  <a class="btn p" href="#contact">Advies</a><a class="btn order" href="https://www.solarsupply.be/product/gridpilot-ems" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.2"/><circle cx="17" cy="19.5" r="1.2"/></svg>Bestellen</a>
  </div>
 </nav>
 
@@ -376,6 +379,7 @@ button.shot:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
     <li><div class="ic"><svg><use href="#i-p1"/></svg></div><p><b>RJ12-aansluiting voor je digitale meter</b><span>Leest de gebruikerspoort van de digitale meter van Fluvius rechtstreeks uit.</span></p></li>
     <li><div class="ic"><svg><use href="#i-zigbee"/></svg></div><p><b>Zigbee</b><span>Stuurt slimme stopcontacten aan, zodat ook gewone toestellen draaien op goedkope stroom of zonne-overschot.</span></p></li>
    </ul>
+   <div class="cta" style="margin-top:28px"><a class="btn order" href="https://www.solarsupply.be/product/gridpilot-ems" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.2"/><circle cx="17" cy="19.5" r="1.2"/></svg>Bestel de Gridpilot-controller</a><a class="btn s" href="#contact" style="color:var(--teal)">Eerst advies</a></div>
   </div>
  </div>
 </section>
@@ -582,6 +586,7 @@ button.shot:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
    <p class="lead muted" style="margin-top:16px">Vraag advies. We bekijken je installatie, je contract en je verbruik, en zeggen eerlijk wat Gridpilot voor jou kan doen.</p>
   </div>
   <div class="links">
+   <a href="https://www.solarsupply.be/product/gridpilot-ems" target="_blank" rel="noopener"><svg  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.2"/><circle cx="17" cy="19.5" r="1.2"/></svg>Gridpilot EMS bestellen<span>solarsupply.be</span></a>
    <a href="mailto:info@gridpilot.be?subject=Advies%20Gridpilot"><svg><use href="#i-mail"/></svg>info@gridpilot.be<span>Advies aanvragen</span></a>
    <a href="https://ems.gridpilot.be" target="_blank" rel="noopener"><svg><use href="#i-user"/></svg>ems.gridpilot.be<span>Dashboard en app</span></a>
    <a href="gridpilot-datasheet.pdf" target="_blank" rel="noopener"><svg><use href="#i-doc"/></svg>Datasheet<span>PDF</span></a>
