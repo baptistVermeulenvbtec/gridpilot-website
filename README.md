@@ -30,3 +30,12 @@ De MX-records voor e-mail blijven ongewijzigd.
 
 ---
 Gridpilot is een merk van VB-TEC BV · Brugsesteenweg 81, 8740 Pittem · BTW BE 0730.762.663
+
+## Cookies, Google Tag Manager en Meta Pixel
+
+- `consent.js` toont de cookiebanner (Weigeren / Instellingen / Alles accepteren) en zet Google Consent Mode v2.
+- ID's invullen bovenaan in `consent.js` (`gtm`, of rechtstreeks `ga4`, `gads`, `metaPixel`) en pushen.
+- Met Tag Manager: toestemming komt binnen als Consent Mode v2 én als dataLayer-event `gp_consent`
+  (`gp_statistiek`, `gp_marketing`). Meta Pixel in GTM laten vuren op `gp_consent` met `gp_marketing = true`.
+- Nieuwe soort cookie of dienst? Voeg ze toe in `cookies.html` en verhoog `version` in `consent.js`.
+- Lettertypes staan lokaal in `fonts/` (geen Google Fonts).

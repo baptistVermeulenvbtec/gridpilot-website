@@ -6,9 +6,9 @@
 <title>Gridstore-thuisbatterijen — Gridpilot</title>
 <meta name="description" content="Gridstore-thuisbatterijen van 10 tot 50 kWh: LiFePO₄, 51,2 V, tot 16 units parallel. PowerMove 10, PowerFlex 16, PowerCube 35 en PowerTitan 50. Een merk van VB-TEC BV.">
 <link rel="icon" href="img/gridpilot-app-icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<script src="/consent.js"></script>
 <style>
 /* VOICE  rustig in controle, technisch eerlijk: echte cijfers, echte schermen, Vlaams en kort.
    IDEA   de site gedraagt zich als het Gridpilot-dashboard: één hub, vijf toestellen, stromen die bewegen.
@@ -155,7 +155,7 @@ td{color:var(--muted)}
 .hero .wrap,.contact .wrap{position:relative}
 footer{background:#061215;color:#9DB0B2;font-size:14px;padding:28px max(5vw,16px)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;justify-content:space-between}
-footer img{height:26px;width:auto}
+footer img{height:26px;width:auto}footer .legal a{color:#9DB0B2;text-decoration:underline;text-underline-offset:3px}footer .legal a:hover{color:#F5F6F1}
 .grid.three{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
 .measured{margin:28px 0;padding:28px;border:1.5px dashed #34D6A9;border-radius:16px;background:#0C1F24}
 .mlabel{font-size:14px;color:#9DB0B2;margin-bottom:6px}
@@ -354,6 +354,7 @@ button.shot:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
  <div class="wrap">
   <img src="img/gridstore/gridstore-logo-reversed.svg" alt="Gridstore" width="150" height="30" style="height:28px;width:auto">
   <p>Gridstore en Gridpilot zijn merken van VB-TEC BV · Brugsesteenweg 81, 8740 Pittem · BTW BE 0730.762.663</p>
+  <p class="legal"><a href="/cookies">Cookiebeleid</a> · <a href="/cookies" data-cookie-settings>Cookie-instellingen</a></p>
  </div>
 </footer>
 </body>
