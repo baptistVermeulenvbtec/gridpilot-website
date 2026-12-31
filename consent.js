@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   var CFG = {
-    gtm: '',        // bv. 'GTM-ABC1234'
+    gtm: 'GTM-MTVMJZLG', // Google Tag Manager-container gridpilot.be
     ga4: '',        // bv. 'G-ABC123XYZ'   (enkel zonder Tag Manager)
     gads: '',       // bv. 'AW-123456789'  (enkel zonder Tag Manager)
     metaPixel: '',  // bv. '123456789012345' (enkel zonder Tag Manager)
